@@ -24,7 +24,7 @@ permissions:
   contents: write
 jobs:
   release:
-    uses: Fritze1974/admidio-plugin-workflows/.github/workflows/plugin-release.yml@v1
+    uses: Admidio-Community/admidio-plugin-workflows/.github/workflows/plugin-release.yml@v1
     with:
       plugin-name: cashbook
       release-title: 'Kassenbuch für Admidio (cashbook)'
@@ -41,7 +41,7 @@ permissions:
   contents: read
 jobs:
   php-check:
-    uses: Fritze1974/admidio-plugin-workflows/.github/workflows/plugin-php-check.yml@v1
+    uses: Admidio-Community/admidio-plugin-workflows/.github/workflows/plugin-php-check.yml@v1
 ```
 
 ```yaml
@@ -56,7 +56,7 @@ permissions:
   contents: read
 jobs:
   code-check:
-    uses: Fritze1974/admidio-plugin-workflows/.github/workflows/plugin-code-check.yml@v1
+    uses: Admidio-Community/admidio-plugin-workflows/.github/workflows/plugin-code-check.yml@v1
 ```
 
 ```yaml
@@ -74,7 +74,7 @@ permissions:
   pull-requests: read
 jobs:
   security-scan:
-    uses: Fritze1974/admidio-plugin-workflows/.github/workflows/plugin-security-scan.yml@v1
+    uses: Admidio-Community/admidio-plugin-workflows/.github/workflows/plugin-security-scan.yml@v1
 ```
 
 Die Rechte (`permissions`) muss das aufrufende Repo vergeben. Ein aufgerufener Workflow kann nie mehr Rechte bekommen als der Aufrufer.
