@@ -1,11 +1,11 @@
-# PHP-Prüfung bei jedem Push, mit allen von Admidio 6 unterstützten PHP-Versionen.
-# Die eigentlichen Schritte stehen zentral in Admidio-Community/admidio-plugin-workflows.
-name: PHP-Check
+# EN: PHP syntax matrix on each push.
+# DE: PHP-Syntaxmatrix bei jedem Push.
+name: PHP check / PHP-Prüfung
 
 on:
   push:
     branches: [ '**' ]
-  # Nur nötig, wenn andere aus einem Fork Pull Requests schicken:
+  # EN: Enable if accepting pull requests. / DE: Bei Pull Requests aktivieren.
   # pull_request:
 
 permissions:
@@ -14,6 +14,6 @@ permissions:
 jobs:
   php-check:
     uses: Admidio-Community/admidio-plugin-workflows/.github/workflows/plugin-php-check.yml@v1
-    # optional, z. B. um in privaten Repos Actions-Minuten zu sparen:
+    # EN: Optional, smaller matrix. / DE: Optional, kleinere Matrix.
     # with:
     #   php-versions: '["8.2", "8.6"]'
