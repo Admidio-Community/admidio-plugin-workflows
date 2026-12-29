@@ -64,6 +64,12 @@ class DocumentationTests(unittest.TestCase):
         for name, text in CONTENTS.items():
             self.assertEqual(re.findall(r"^# (.+)$", prose(text), re.M), ["Admidio Plugin Workflows"], name)
 
+    def test_document_languages(self):
+        for name, lang in zip(READMES, ('en', 'de')):
+            with self.subTest(name=name):
+                self.assertTrue(CONTENTS[name].startswith(f'<div lang="{lang}">\n\n'))
+                self.assertTrue(CONTENTS[name].rstrip().endswith('</div>'))
+
     def test_language_links(self):
         self.assertIn("[Deutsch](README.de.md)", CONTENTS["README.md"])
         self.assertIn("[English](README.md)", CONTENTS["README.de.md"])
@@ -94,7 +100,8 @@ class DocumentationTests(unittest.TestCase):
     def test_banner_theme_sources_and_alt(self):
         for name, text in CONTENTS.items():
             with self.subTest(name=name):
-                lines = text.splitlines()[:2]
+                lines = [line for line in text.splitlines() if line.startswith('![')]
+                self.assertEqual(len(lines), 2)
                 for line, theme in zip(lines, ("dark", "light")):
                     self.assertRegex(line, rf"^!\[[^\]]{{20,}}\]\(https://[^)]+/docs/images/banner-{theme}\.webp#gh-{theme}-mode-only\)$")
                     self.assertIn("Codequalität" if ".de." in name else "code quality", line)
