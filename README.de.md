@@ -1,3 +1,5 @@
+<div lang="de">
+
 ![Admidio Plugin Workflows – automatisierte Tests, Codequalität, Sicherheit und Releases](https://raw.githubusercontent.com/Admidio-Community/admidio-plugin-workflows/main/docs/images/banner-dark.webp#gh-dark-mode-only)
 ![Admidio Plugin Workflows – automatisierte Tests, Codequalität, Sicherheit und Releases](https://raw.githubusercontent.com/Admidio-Community/admidio-plugin-workflows/main/docs/images/banner-light.webp#gh-light-mode-only)
 
@@ -29,7 +31,7 @@ Teil der unabhängigen [Admidio Community](https://github.com/Admidio-Community)
 
 Das Lint-Badge zeigt die Prüfung des Workflow-Repositories selbst (der Entwicklungskandidat führt in derselben CI zusätzlich Dokumentationsprüfungen aus); es bescheinigt weder einzelnen Plugins noch der Sicherheit, Datenbankkompatibilität oder Produktivreife ein positives Ergebnis. Jedes aufrufende Repository hat eigene Prüfergebnisse.
 
-**Freigabestand:** `@v1` ist die bisherige veröffentlichte Schnittstelle. Der Entwicklungszweig AC-CI-02 ist ein Prüfkandidat, nicht zur produktiven Nutzung freigegeben. Die Integration in echte Plugin-Repositories und die Gesamtfreigabe stehen aus.
+**Freigabestand:** `@v1` ist die bisherige veröffentlichte Schnittstelle. Der Entwicklungszweig AC-CI-02 ist ein Prüfkandidat, nicht zur produktiven Nutzung freigegeben. Der [unabhängige synthetische Pilot](https://github.com/Admidio-Community/admidio-plugin-workflows-pilot) bestand einschließlich einer tatsächlichen Test-Vorabversion. Die Integration in produktive Plugin-Repositories und die gemeinsame Maintainer-Freigabe stehen aus.
 
 ## Inhalt
 
@@ -47,7 +49,7 @@ Das Lint-Badge zeigt die Prüfung des Workflow-Repositories selbst (der Entwickl
 
 ## Einschränkungen
 
-Die Workflow-Suite enthält kein installierbares Admidio-Plugin und speichert keine eigenen Anwendungsdaten. PHP-Versionen in der Syntaxmatrix belegen keine Laufzeit- oder Datenbankkompatibilität. PHPUnit, Datenbank-Integration und automatisierte UI-Barrierefreiheit sind nicht enthalten. Synthetische Integrationsprüfungen führen die produktiven run-Blöcke mit echtem PHP, öffentlichem Admidio-Kern, lokal getaggtem ZIP und echten Sicherheitswerkzeugen aus. Die Integration in einzelne Plugin-Repositories und eine tatsächliche Release-Veröffentlichung sind nicht nachgewiesen.
+Die Workflow-Suite enthält kein installierbares Admidio-Plugin und speichert keine eigenen Anwendungsdaten. PHP-Versionen in der Syntaxmatrix belegen keine Laufzeit- oder Datenbankkompatibilität. PHPUnit, Datenbank-Integration und automatisierte UI-Barrierefreiheit sind nicht enthalten. Synthetische Integrationsprüfungen führen die produktiven run-Blöcke mit echtem PHP, öffentlichem Admidio-Kern, lokal getaggtem ZIP und echten Sicherheitswerkzeugen aus. Der unabhängige synthetische Pilot wies alle vier wiederverwendbaren Workflow-Aufrufe und die [tatsächliche Test-Vorabveröffentlichung](https://github.com/Admidio-Community/admidio-plugin-workflows-pilot/releases/tag/v0.1.0-rc.1) nach. Integration in produktive Plugin-Repositories und Installation mit Datenbank bleiben ungeprüft.
 
 ## Voraussetzungen
 
@@ -278,3 +280,5 @@ Für Fehler und Vorschläge ein [Issue](https://github.com/Admidio-Community/adm
 ## Lizenz
 
 GNU General Public License, Version 2. Siehe [LICENSE](LICENSE).
+
+</div>

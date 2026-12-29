@@ -1,6 +1,6 @@
 # Release plan / Freigabeplan
 
-AC-CI-02.7 · proposed / vorgeschlagen: `v1.3.0` · **Not released / Nicht freigegeben**
+AC-CI-02.9 · proposed / vorgeschlagen: `v1.3.0` · **Not released / Nicht freigegeben**
 
 ## Review baseline / Prüfgrundlage
 
@@ -49,7 +49,7 @@ AC-CI-02.7 · proposed / vorgeschlagen: `v1.3.0` · **Not released / Nicht freig
 
 ## Open items / Offene Punkte
 
-- Independent caller workflow execution and actual test-repository release not yet demonstrated / Unabhängiger Workflow-Aufruf und echte Veröffentlichung im Test-Repository noch nicht nachgewiesen.
+- Independent synthetic caller and actual test prerelease passed: [AC-CI-02.8 pilot](https://github.com/Admidio-Community/admidio-plugin-workflows-pilot/releases/tag/v0.1.0-rc.1), [final CI (7/7)](https://github.com/Admidio-Community/admidio-plugin-workflows-pilot/actions/runs/52575747250), [release (1/1)](https://github.com/Admidio-Community/admidio-plugin-workflows-pilot/actions/runs/52576090252). Production plugin installation remains untested. / Unabhängiger synthetischer Aufrufer und tatsächliche Test-Vorabversion bestanden; produktive Plugin-Installation bleibt ungeprüft.
 - Manual narrow-screen, zoom and assistive-technology accessibility testing remains open; no accessibility certification / Manuelle Prüfung auf schmalen Bildschirmen, bei Zoom und mit assistiven Technologien offen; keine Barrierefreiheitszertifizierung.
 - Joint maintainer release approval and separate `v1` rollout decision remain pending / Gemeinsame Freigabe durch die Maintainer und gesonderte `v1`-Rolloutentscheidung offen.
 - No tag, merge or release publication in AC-CI-02.7 preparation / Bei der Vorbereitung AC-CI-02.7 kein Tag, Merge und keine Release-Veröffentlichung.
