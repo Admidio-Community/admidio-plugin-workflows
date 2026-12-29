@@ -1,8 +1,5 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Admidio-Community/admidio-plugin-workflows/main/docs/images/banner-dark.webp">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Admidio-Community/admidio-plugin-workflows/main/docs/images/banner-light.webp">
-  <img src="https://raw.githubusercontent.com/Admidio-Community/admidio-plugin-workflows/main/docs/images/banner-light.webp" alt="Admidio Plugin Workflows – automatisierte Tests, Codequalität, Sicherheit und Releases" width="100%">
-</picture>
+![Admidio Plugin Workflows – automatisierte Tests, Codequalität, Sicherheit und Releases](https://raw.githubusercontent.com/Admidio-Community/admidio-plugin-workflows/main/docs/images/banner-dark.webp#gh-dark-mode-only)
+![Admidio Plugin Workflows – automatisierte Tests, Codequalität, Sicherheit und Releases](https://raw.githubusercontent.com/Admidio-Community/admidio-plugin-workflows/main/docs/images/banner-light.webp#gh-light-mode-only)
 
 # Admidio Plugin Workflows
 
@@ -25,7 +22,8 @@ Teil der unabhängigen [Admidio Community](https://github.com/Admidio-Community)
 | Projekt-ID | `admidio-plugin-workflows` |
 | Typ | Wiederverwendbare Workflows; kein installierbares Admidio-Plugin |
 | Versionierte Referenz | `@v1` |
-| Dokumentierter Versions-Tag | [v1.2.0](https://github.com/Admidio-Community/admidio-plugin-workflows/releases/tag/v1.2.0) |
+| Dokumentierter Versions-Tag | [v1.2.0](https://github.com/Admidio-Community/admidio-plugin-workflows/tree/v1.2.0) |
+| Geplanter Versions-Tag | `v1.3.0` – [Änderungsprotokoll](CHANGELOG.md) · [Freigabeplan](RELEASE.md) |
 | Geltungsbereich | Automatisierung von Admidio-6-Plugins |
 | CI | [Läufe der Workflow-Prüfung](https://github.com/Admidio-Community/admidio-plugin-workflows/actions/workflows/actionlint.yml) |
 
@@ -179,7 +177,7 @@ jobs:
 
 ## Versionierung und Aktualisierung
 
-Plugins rufen `@v1` auf. Bei abwärtskompatiblen Änderungen können Maintainer einen **neuen, unbenutzten** Versions-Tag anlegen (Beispiel unten) und nach Review sowie erfolgreichen Prüfungen den beweglichen Hauptversions-Tag aktualisieren. Bestehende versionsspezifische Tags nicht überschreiben.
+Plugins rufen `@v1` auf. Bei abwärtskompatiblen Änderungen können Maintainer einen **neuen, unbenutzten** Versions-Tag anlegen (Beispiel unten) und nach Review sowie erfolgreichen Prüfungen den beweglichen Hauptversions-Tag aktualisieren. Bestehende versionsspezifische Tags nicht überschreiben. Die vorgeschlagene Version `v1.3.0` und die getrennte Freigabe des beweglichen Tags sind im [Freigabeplan](RELEASE.md) beschrieben.
 
 1. Neuen, unbenutzten versionsspezifischen Tag auf den geprüften Commit setzen und veröffentlichen.
 2. Release-Notizen und alle Prüfergebnisse kontrollieren; vorherigen `v1`-Commit als Rückfallreferenz dokumentieren.
@@ -247,7 +245,7 @@ Die Dokumentation wird auf [Englisch](README.md) und [Deutsch](README.de.md) inh
 
 ## Barrierefreiheit
 
-Beide Banner-Modi enthalten gleichwertige zweisprachige Texte und aussagekräftige Alternativtexte. Wichtige Informationen stehen zusätzlich als Text bereit; Status wird nicht allein durch Farbe vermittelt. Das native GitHub-Actions-Badge ist eine genehmigte Designausnahme. Die Barrierefreiheit der Workflow-Oberfläche oder Protokolle ist nicht unabhängig zertifiziert.
+Beide Banner-Modi enthalten gleichwertige zweisprachige Texte und aussagekräftige Alternativtexte. Wichtige Informationen stehen zusätzlich als Text bereit; Status wird nicht allein durch Farbe vermittelt. Das native GitHub-Actions-Badge ist eine genehmigte Designausnahme. GitHub-spezifische Theme-Fragmente wählen die passende Bannergrafik für das eingestellte GitHub-Theme; außerhalb von GitHub können beide Grafiken sichtbar sein. Die Barrierefreiheit der Workflow-Oberfläche oder Protokolle ist nicht unabhängig zertifiziert.
 
 Die Badge-Hintergründe mit weißem Text sind rechnerisch auf mindestens 4,5:1 geprüft. Die automatisierten Struktur- und Farbprüfungen ersetzen keine manuelle Prüfung von GitHub-Rendering, Zoom oder assistiven Technologien. Siehe [Prüfkriterien](docs/QUALITY.md).
 

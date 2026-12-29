@@ -1,8 +1,5 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Admidio-Community/admidio-plugin-workflows/main/docs/images/banner-dark.webp">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Admidio-Community/admidio-plugin-workflows/main/docs/images/banner-light.webp">
-  <img src="https://raw.githubusercontent.com/Admidio-Community/admidio-plugin-workflows/main/docs/images/banner-light.webp" alt="Admidio Plugin Workflows – automated testing, code quality, security and releases" width="100%">
-</picture>
+![Admidio Plugin Workflows – automated testing, code quality, security and releases](https://raw.githubusercontent.com/Admidio-Community/admidio-plugin-workflows/main/docs/images/banner-dark.webp#gh-dark-mode-only)
+![Admidio Plugin Workflows – automated testing, code quality, security and releases](https://raw.githubusercontent.com/Admidio-Community/admidio-plugin-workflows/main/docs/images/banner-light.webp#gh-light-mode-only)
 
 # Admidio Plugin Workflows
 
@@ -25,7 +22,8 @@ Part of the independent [Admidio Community](https://github.com/Admidio-Community
 | Project ID | `admidio-plugin-workflows` |
 | Type | Reusable workflows; no installable Admidio plugin |
 | Versioned reference | `@v1` |
-| Documented version tag | [v1.2.0](https://github.com/Admidio-Community/admidio-plugin-workflows/releases/tag/v1.2.0) |
+| Documented version tag | [v1.2.0](https://github.com/Admidio-Community/admidio-plugin-workflows/tree/v1.2.0) |
+| Proposed version tag | `v1.3.0` – [Changelog](CHANGELOG.md) · [release plan](RELEASE.md) |
 | Scope | Admidio 6 plugin automation |
 | CI | [Workflow lint runs](https://github.com/Admidio-Community/admidio-plugin-workflows/actions/workflows/actionlint.yml) |
 
@@ -179,7 +177,7 @@ jobs:
 
 ## Updating and versioning
 
-Plugins call `@v1`. For backward-compatible changes, maintainers can create a **new, unused** version tag (example below), then update the moving major-version tag after review and successful checks. Do not overwrite an existing version-specific tag.
+Plugins call `@v1`. For backward-compatible changes, maintainers can create a **new, unused** version tag (example below), then update the moving major-version tag after review and successful checks. Do not overwrite an existing version-specific tag. The proposed `v1.3.0` and the separate approval of the moving tag are described in the [release plan](RELEASE.md).
 
 1. Create and publish a new, unused version-specific tag on the reviewed commit.
 2. Check release notes and all test results; record the previous `v1` commit as a rollback reference.
@@ -247,7 +245,7 @@ Documentation is maintained in [English](README.md) and [German](README.de.md) w
 
 ## Accessibility
 
-Both banner themes contain equivalent bilingual text, with meaningful alternative text. Key information is also provided as text, and status is not conveyed by colour alone. The native GitHub Actions badge is an approved design exception. Accessibility of workflow UI or logs is not independently certified.
+Both banner themes contain equivalent bilingual text, with meaningful alternative text. Key information is also provided as text, and status is not conveyed by colour alone. The native GitHub Actions badge is an approved design exception. GitHub-specific theme fragments select the banner for the configured GitHub theme; other Markdown renderers may show both images. Accessibility of workflow UI or logs is not independently certified.
 
 Badge backgrounds with white text meet a calculated minimum of 4.5:1. Automated structure and colour checks do not replace manual evaluation of GitHub rendering, zoom or assistive technology. See [quality criteria](docs/QUALITY.md).
 
