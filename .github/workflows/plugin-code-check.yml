@@ -1,27 +1,22 @@
-# Gemeinsame Code-Prüfung für Admidio-6-Plugins
-#
-# Sprachdateien: Alle Texte aus en.xml müssen in den Pflichtsprachen vorhanden sein, kein Schlüssel doppelt.
-# PHPStan: Prüft gegen den Admidio-Core, ob aufgerufene Klassen, Funktionen und Methoden existieren
-# und mit passenden Parametern aufgerufen werden. Der Core wird nur gelesen, nicht ausgeführt.
-#
-# Aufruf siehe README.md. Das aufrufende Repo muss "contents: read" erlauben.
-name: Plugin-Code-Prüfung
+# EN: Language-file parity and PHPStan analysis against Admidio core.
+# DE: Sprachdatei-Abgleich und PHPStan-Analyse gegen den Admidio-Kern.
+name: Code check / Code-Prüfung
 
 on:
   workflow_call:
     inputs:
       admidio-ref:
-        description: 'Branch, Tag oder Commit von Admidio/admidio, gegen den geprüft wird'
+        description: 'Admidio core ref (branch, tag or commit) / Admidio-Core-Ref (Branch, Tag oder Commit)'
         required: false
         type: string
         default: 'master'
       phpstan-level:
-        description: 'PHPStan-Stufe. Ab 2 werden auch Methoden von Admidio-Objekten geprüft.'
+        description: 'PHPStan analysis level / PHPStan-Analysestufe'
         required: false
         type: string
         default: '2'
       required-languages:
-        description: 'Sprachen, die alle Texte aus en.xml enthalten müssen, durch Leerzeichen getrennt'
+        description: 'Required language codes, space-separated / Pflichtsprachen, durch Leerzeichen getrennt'
         required: false
         type: string
         default: 'de de-DE'
@@ -33,80 +28,113 @@ jobs:
   code-check:
     runs-on: ubuntu-latest
     steps:
-      - name: Code holen
+      - name: Checkout / Code holen
+        id: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: PHP und PHPStan einrichten
+      - name: PHP and PHPStan / PHP und PHPStan
+        id: php-setup
         uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.2'
-          # Feste Version, damit neue PHPStan-Regeln nicht ohne Änderung am Code einen Lauf scheitern lassen
+          # Fixed version / Feste Version
           tools: phpstan:2.4.1
           coverage: none
 
-      - name: Sprachdateien prüfen
+      - name: Check language files / Sprachdateien prüfen
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         env:
           REQUIRED_LANGUAGES: ${{ inputs.required-languages }}
         run: |
           python3 - <<'PY'
-          import glob
           import os
+          import re
           import sys
           import xml.etree.ElementTree as ET
           from collections import Counter
+          from pathlib import Path
 
-          if not os.path.isfile("languages/en.xml"):
-              print("::notice::languages/en.xml fehlt, die Sprachprüfung wird übersprungen.")
+          errors = 0
+
+          def escape(value, prop=False):
+              value = str(value).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+              return value.replace(":", "%3A").replace(",", "%2C") if prop else value
+
+          def error(path, message):
+              global errors
+              errors += 1
+              print(f"::error file={escape(path, True)}::{escape(message)}")
+
+          required = list(dict.fromkeys(os.environ["REQUIRED_LANGUAGES"].split()))
+          for language in required:
+              if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", language):
+                  error("languages/en.xml", "Invalid language code / Ungültiger Sprachcode")
+          if errors:
+              sys.exit(1)
+
+          files = sorted(Path("languages").glob("*.xml"))
+          if not files and not required:
+              print("::notice::No language files requested / Keine Sprachdateien angefordert")
               sys.exit(0)
 
-          fehler = 0
+          if not Path("languages/en.xml").is_file():
+              error("languages/en.xml", "English reference file missing / Englische Referenzdatei fehlt")
 
-          def melde(datei, text):
-              global fehler
-              fehler += 1
-              print(f"::error file={datei}::{text}")
-
-          texte = {}
-          for datei in sorted(glob.glob("languages/*.xml")):
+          keys = {}
+          for path in files:
               try:
-                  namen = Counter(e.get("name") for e in ET.parse(datei).getroot().iter("string"))
-              except ET.ParseError as e:
-                  melde(datei, f"Kein gültiges XML: {e}")
+                  root = ET.parse(path).getroot()
+              except (ET.ParseError, OSError) as exc:
+                  error(path, f"Unreadable or invalid XML / Nicht lesbares oder ungültiges XML: {exc}")
                   continue
-              texte[os.path.basename(datei)[:-4]] = set(namen)
-              print(f"{datei}: {len(namen)} Texte")
-              for name, anzahl in namen.items():
-                  if anzahl > 1:
-                      melde(datei, f"{name} ist {anzahl}-mal vorhanden")
+              names = Counter()
+              for element in root.iter("string"):
+                  name = element.get("name")
+                  if not name or not name.strip():
+                      error(path, "Missing or empty string name / Fehlender oder leerer String-Schlüssel")
+                      continue
+                  if name != name.strip():
+                      error(path, f"Whitespace in key / Leerraum am Schlüssel: {name!r}")
+                  names[name] += 1
+              if not names:
+                  error(path, "No named strings / Keine benannten Strings")
+              for name, count in sorted(names.items()):
+                  if count > 1:
+                      error(path, f"Duplicate key / Doppelter Schlüssel: {name} ({count})")
+              keys[path.stem] = set(names)
+              print(f"{escape(path)}: {len(names)} keys / Schlüssel")
 
-          for sprache in os.environ["REQUIRED_LANGUAGES"].split():
-              datei = f"languages/{sprache}.xml"
-              if not os.path.isfile(datei):
-                  melde("languages/en.xml", f"{datei} fehlt")
-              elif sprache in texte and "en" in texte:
-                  for name in sorted(texte["en"] - texte[sprache]):
-                      melde(datei, f"{name} fehlt")
-                  for name in sorted(texte[sprache] - texte["en"]):
-                      melde(datei, f"{name} fehlt in languages/en.xml")
+          for language in required:
+              path = Path("languages") / f"{language}.xml"
+              if not path.is_file():
+                  error(path, "Required language file missing / Pflichtsprachdatei fehlt")
+              elif language in keys and "en" in keys:
+                  for name in sorted(keys["en"] - keys[language]):
+                      error(path, f"Missing key / Fehlender Schlüssel: {name}")
+                  for name in sorted(keys[language] - keys["en"]):
+                      error(path, f"Key absent in English reference / Schlüssel fehlt in englischer Referenz: {name}")
 
-          sys.exit(1 if fehler else 0)
+          print(f"{len(files)} language files / Sprachdateien; {errors} errors / Fehler")
+          sys.exit(1 if errors else 0)
           PY
 
-      - name: Admidio-Core holen
-        if: ${{ !cancelled() }}
+      - name: Fetch Admidio core / Admidio-Kern holen
+        id: core
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         env:
           ADMIDIO_REF: ${{ inputs.admidio-ref }}
         run: |
+          [[ -n "$ADMIDIO_REF" && "$ADMIDIO_REF" != -* ]] || { echo "::error::Invalid Admidio ref / Ungültiger Admidio-Ref"; exit 1; }
           git init -q "$RUNNER_TEMP/admidio"
           cd "$RUNNER_TEMP/admidio"
           git fetch -q --depth 1 https://github.com/Admidio/admidio.git "$ADMIDIO_REF"
           git checkout -q FETCH_HEAD
-          echo "PHPStan prüft gegen Admidio \`$ADMIDIO_REF\` ($(git rev-parse --short HEAD))" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "PHPStan against Admidio / PHPStan gegen Admidio \`$ADMIDIO_REF\` ($(git rev-parse --short HEAD))" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: PHPStan
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.php-setup.outcome == 'success' && steps.core.outcome == 'success' }}
         env:
           PHPSTAN_LEVEL: ${{ inputs.phpstan-level }}
         run: |
@@ -123,10 +151,9 @@ jobs:
             tmpDir: $RUNNER_TEMP/phpstan
             reportUnmatchedIgnoredErrors: false
             ignoreErrors:
-              # Globale Variablen wie \$gDb setzt Admidio erst zur Laufzeit. Tippfehler innerhalb
-              # von Funktionen ("Undefined variable") meldet PHPStan weiterhin.
+              # Runtime globals / Laufzeitglobale
               - '#^Variable \\$\w+ might not be defined\.\$#'
-              # Diese Konstanten legt Admidio beim Start an
+              # Runtime constants / Laufzeitkonstanten
               - '#^Constant (TABLE_PREFIX|ADMIDIO_URL|ADMIDIO_PATH) not found\.\$#'
           NEON
           phpstan analyse --configuration="$RUNNER_TEMP/phpstan.neon" --level="$PHPSTAN_LEVEL" \
