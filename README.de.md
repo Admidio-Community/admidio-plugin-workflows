@@ -157,6 +157,8 @@ Die Rechte (`permissions`) vergibt das aufrufende Repository; der wiederverwendb
 
 Globale Variablen wie `$gDb` sowie die Konstanten `TABLE_PREFIX`, `ADMIDIO_URL` und `ADMIDIO_PATH` setzt Admidio zur Laufzeit; sie werden nicht als fehlend gemeldet. PHPStan prüft `vendor/` und `libs/` nicht. Die PHPStan-Version ist im Workflow festgelegt und wird manuell aktualisiert.
 
+**Entwicklungskandidat AC-CI-02.3:** Fehlende englische Referenzdatei, fehlende Pflichtsprachen, ungültiges XML, fehlende/leere oder doppelte Schlüssel sowie Abweichungen zur englischen Referenz führen zum Fehlschlag. Nur wenn `required-languages` ausdrücklich leer ist und keine XML-Sprachdateien vorhanden sind, ist ein Hinweis ohne Sprachprüfung zulässig. Die PHP-Syntaxprüfung schlägt bei fehlenden PHP-Dateien, Fehlern bei der Dateisuche oder Syntaxfehlern fehl; Hinweise auf veraltete Schreibweisen bleiben Warnungen. Die Eingaben und Voreinstellungen sind unverändert. `@v1` bleibt bis zur Freigabe auf dem bisherigen Stand.
+
 ### plugin-security-scan.yml
 
 | Eingabe | Standard | Bedeutung |

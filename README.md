@@ -157,6 +157,8 @@ The calling repository grants the workflow's `permissions`; a reusable workflow 
 
 Admidio sets globals such as `$gDb` and constants `TABLE_PREFIX`, `ADMIDIO_URL` and `ADMIDIO_PATH` at runtime; they are not reported as missing. PHPStan excludes `vendor/` and `libs/`. Its version is fixed in the workflow and updated manually.
 
+**Development candidate AC-CI-02.3:** Missing English reference, missing required languages, invalid XML, empty/missing or duplicate keys and differences from the English reference fail the check. Only when `required-languages` is explicitly empty and no XML language files exist may the check be skipped with a notice. PHP syntax checking fails on missing PHP files, file discovery errors or syntax errors; deprecated syntax remains advisory. Inputs and defaults are unchanged. `@v1` retains the previous behavior until release.
+
 ### plugin-security-scan.yml
 
 | Input | Default | Description |
