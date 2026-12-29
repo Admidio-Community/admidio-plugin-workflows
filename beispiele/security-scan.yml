@@ -12,8 +12,8 @@ on:
 
 permissions:
   contents: read
-  # EN: Required by the current v1 Gitleaks action until the candidate is released.
-  # DE: Von der aktuellen v1-Gitleaks-Action bis zur Freigabe des Kandidaten benötigt.
+  # EN: Required by the previous Gitleaks action as long as @v1 remains on v1.2.0.
+  # DE: Von der bisherigen Gitleaks-Action benötigt, solange @v1 auf v1.2.0 bleibt.
   pull-requests: read
 
 jobs:
