@@ -69,7 +69,7 @@ class DocumentationTests(unittest.TestCase):
         self.assertIn("[English](README.md)", CONTENTS["README.de.md"])
 
     def test_local_links_and_anchors(self):
-        files = [ROOT / name for name in READMES] + [ROOT / "SECURITY.md", ROOT / "docs/QUALITY.md", ROOT / "docs/images/README.md"]
+        files = [ROOT / name for name in READMES] + [ROOT / "SECURITY.md", ROOT / "CHANGELOG.md", ROOT / "RELEASE.md", ROOT / "docs/QUALITY.md", ROOT / "docs/images/README.md"]
         for file in files:
             text = prose(file.read_text(encoding="utf-8"))
             for link in re.findall(r"\]\(([^)\n]+)\)", text):
@@ -91,15 +91,14 @@ class DocumentationTests(unittest.TestCase):
                 self.assertLess(len(data), 300_000)
                 self.assertEqual(webp_size(data), (2400, 600))
 
-    def test_banner_picture_sources_and_alt(self):
+    def test_banner_theme_sources_and_alt(self):
         for name, text in CONTENTS.items():
             with self.subTest(name=name):
-                picture = text.split("</picture>", 1)[0]
-                self.assertTrue(picture.startswith("<picture>"))
-                for theme in ("light", "dark"):
-                    self.assertRegex(picture, rf'media="\(prefers-color-scheme: {theme}\)" srcset="[^"]*docs/images/banner-{theme}\.webp"')
-                self.assertRegex(picture, r'<img src="[^"]*docs/images/banner-light\.webp" alt="[^"]{20,}" width="100%">')
-                self.assertIn("Codequalität" if ".de." in name else "code quality", picture)
+                lines = text.splitlines()[:2]
+                for line, theme in zip(lines, ("dark", "light")):
+                    self.assertRegex(line, rf"^!\[[^\]]{{20,}}\]\(https://[^)]+/docs/images/banner-{theme}\.webp#gh-{theme}-mode-only\)$")
+                    self.assertIn("Codequalität" if ".de." in name else "code quality", line)
+                self.assertEqual(lines[0].split("](", 1)[0], lines[1].split("](", 1)[0])
 
     def test_badge_style_palette_and_order(self):
         for name, text in CONTENTS.items():
@@ -160,3 +159,4 @@ class DocumentationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
