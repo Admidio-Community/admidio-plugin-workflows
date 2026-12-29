@@ -47,7 +47,7 @@ The lint badge reports validation of the workflow repository itself; it does not
 - Admidio 6 plugin project; PHP syntax checks use the configured PHP version matrix. This does not imply runtime compatibility.
 - The central workflow repository is public so that public and private calling repositories can access it, subject to their Actions policy. Private reusable workflow access is restricted by GitHub settings and cannot serve public callers.
 - To exclude `.github/` and `docs/` from plugin ZIP files, configure `.gitattributes` with `export-ignore`. The release workflow warns if the file is absent.
-- Gitleaks licensing differs for personal and organization repositories; organization callers may require a `GITLEAKS_LICENSE` secret. The current reusable workflow does not forward that secret; validate organization use before relying on Gitleaks there.
+- **Development candidate (AC-CI-02.2, not yet released):** Gitleaks uses the standalone CLI, without an organization Action license, and scans all fetched Git refs with redacted output. Semgrep and Gitleaks use immutable container digests. The existing `@v1` tag still uses the previous workflow until a reviewed release.
 
 ## Installation and usage
 
@@ -188,11 +188,11 @@ Referenced GitHub Actions are pinned to commits with version comments. Dependabo
 
 ### Make Semgrep blocking
 
-By default, Semgrep reports findings as code annotations and a run-summary table without failing the run. A green run therefore does not mean there were no findings; the scan can also warn about execution errors.
+By default, Semgrep reports findings as code annotations and a run-summary table without failing the run. A green run therefore does not mean there were no findings. In the development candidate, scanner failures, report errors, missing/malformed reports and inconsistent exit codes always fail the job, even in advisory mode. The existing `@v1` tag still uses the previous behavior.
 
 1. Review all findings and fix actual problems.
 2. Mark justified false positives in the affected line with `// nosemgrep: <rule-ID>` and a brief explanation. Use `semgrep-exclude-rules` only for rules that are genuinely inapplicable.
-3. Set `semgrep-blocking: true` in the calling plugin's workflow to fail on findings or scan errors.
+3. Set `semgrep-blocking: true` in the calling plugin's workflow to fail on findings (the development candidate already fails on scan errors regardless of this setting).
 
 Composer Audit and Psalm run only when their required configuration or lockfile exists. Never paste secrets into workflow YAML or public issues. Report sensitive vulnerabilities privately to the maintainers, using GitHub private vulnerability reporting if enabled.
 

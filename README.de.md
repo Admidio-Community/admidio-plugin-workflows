@@ -47,7 +47,7 @@ Das Lint-Badge zeigt die Prüfung des Workflow-Repositories selbst; es bescheini
 - Admidio-6-Plugin-Projekt; PHP-Syntaxprüfungen verwenden die konfigurierte PHP-Versionsmatrix. Daraus folgt keine Laufzeitkompatibilität.
 - Das zentrale Workflow-Repository ist öffentlich, damit öffentliche und private aufrufende Repositories es entsprechend ihrer Actions-Richtlinien verwenden können. Private wiederverwendbare Workflows sind durch GitHub-Einstellungen beschränkt und können nicht von öffentlichen Repositories verwendet werden.
 - Damit `.github/` und `docs/` nicht im Plugin-ZIP landen, `.gitattributes` mit `export-ignore` konfigurieren. Der Release-Workflow warnt, wenn die Datei fehlt.
-- Gitleaks unterscheidet bei der Lizenzierung persönliche Konten und Organisations-Repositories; für Organisations-Aufrufer kann ein `GITLEAKS_LICENSE`-Secret nötig sein. Der aktuelle wiederverwendbare Workflow reicht dieses Secret nicht weiter; den Organisationseinsatz vor einer Nutzung von Gitleaks prüfen.
+- **Entwicklungskandidat (AC-CI-02.2, noch nicht freigegeben):** Gitleaks verwendet die eigenständige CLI ohne Organisationslizenz für die Action und prüft alle geladenen Git-Refs mit maskierter Ausgabe. Semgrep und Gitleaks verwenden unveränderliche Container-Digests. Der vorhandene Tag `@v1` nutzt bis zur geprüften Freigabe den bisherigen Workflow.
 
 ## Installation und Verwendung
 
@@ -188,11 +188,11 @@ Die referenzierten GitHub Actions sind auf Commits mit Versionskommentaren festg
 
 ### Semgrep blockierend schalten
 
-Standardmäßig meldet Semgrep Funde als Kommentare am Code und in einer Tabelle der Laufzusammenfassung, ohne den Lauf fehlschlagen zu lassen. Ein grüner Lauf bedeutet also nicht, dass keine Funde vorliegen; auch Ausführungsfehler können als Warnung erscheinen.
+Standardmäßig meldet Semgrep Funde als Kommentare am Code und in einer Tabelle der Laufzusammenfassung, ohne den Lauf fehlschlagen zu lassen. Ein grüner Lauf bedeutet also nicht, dass keine Funde vorliegen. Im Entwicklungskandidaten führen Scanner-Abbrüche, Berichtsfehler, fehlende/ungültige Berichte und widersprüchliche Exitcodes auch im Hinweismodus immer zum Fehlschlag. Der vorhandene Tag `@v1` nutzt noch das bisherige Verhalten.
 
 1. Alle Funde prüfen und echte Probleme beheben.
 2. Begründete Fehlalarme in der betroffenen Zeile mit `// nosemgrep: <Regel-ID>` und kurzer Begründung kennzeichnen. `semgrep-exclude-rules` nur für tatsächlich unzutreffende Regeln verwenden.
-3. Im aufrufenden Plugin-Workflow `semgrep-blocking: true` setzen, damit Funde oder Scanfehler den Lauf fehlschlagen lassen.
+3. Im aufrufenden Plugin-Workflow `semgrep-blocking: true` setzen, damit Funde den Lauf fehlschlagen lassen (Scanfehler sind im Entwicklungskandidaten unabhängig von dieser Einstellung blockierend).
 
 Composer Audit und Psalm laufen nur, wenn die erforderliche Konfiguration bzw. Lockdatei vorhanden ist. Keine Geheimnisse in Workflow-YAML oder öffentliche Issues einfügen. Sensible Schwachstellen vertraulich an die Maintainer melden, sofern aktiviert über GitHubs private Schwachstellenmeldung.
 
