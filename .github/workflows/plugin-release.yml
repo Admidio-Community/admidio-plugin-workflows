@@ -1,58 +1,50 @@
-# Gemeinsamer Release-Workflow für Admidio-6-Plugins
-#
-# Wird aus dem Plugin-Repo aufgerufen, sobald dort ein Tag wie v1.0.0 gepusht wird:
-#   prüft Versionsnummern, PHP-Syntax und Sprachdateien, baut aus dem Repo (ohne alles, was in
-#   .gitattributes als export-ignore steht) <plugin-name>-X.Y.Z.zip und legt das GitHub-Release
-#   mit dem passenden Abschnitt aus CHANGELOG.md an. Versionen mit Bindestrich (z. B. 4.0.0-beta.1)
-#   werden als Vorabversion veröffentlicht. Die SHA-256-Prüfsumme des ZIPs steht im Release-Text
-#   und in der Zusammenfassung des Laufs (für das Plugin-Verzeichnis auf admidio.org).
-#
-# Aufruf siehe README.md. Das aufrufende Repo muss "contents: write" erlauben.
-name: Plugin-Release
+# EN: Validate a version tag, build and verify the plugin ZIP, then publish.
+# DE: Versions-Tag prüfen, Plugin-ZIP bauen und validieren, dann veröffentlichen.
+name: Plugin Release / Plugin-Release
 
 on:
   workflow_call:
     inputs:
       plugin-name:
-        description: 'Ordner- und Dateiname des Plugins, z. B. cashbook (ergibt cashbook-1.0.0.zip mit Ordner cashbook/)'
+        description: 'Plugin folder and ZIP name / Plugin-Ordner und ZIP-Name'
         required: true
         type: string
       release-title:
-        description: 'Titel des Releases ohne Versionsnummer, z. B. "Kassenbuch für Admidio (cashbook)"'
+        description: 'Release title without version / Release-Titel ohne Version'
         required: true
         type: string
       version-constant:
-        description: 'Optional: Datei und PHP-Konstante mit der Versionsnummer, z. B. src/lib.php:CB_VERSION'
+        description: 'Optional file:CONSTANT / Optionale Datei:KONSTANTE'
         required: false
         type: string
         default: ''
       readme-files:
-        description: 'README-Dateien, die die Version nennen müssen (leer = keine Prüfung)'
+        description: 'README files containing version (empty = skip) / README-Dateien mit Version (leer = überspringen)'
         required: false
         type: string
         default: 'README.md README.de.md'
       readme-pattern:
-        description: 'Text, den jede README enthalten muss. {version} wird ersetzt. Erweiterter regulärer Ausdruck.'
+        description: 'Extended regex with {version} / Erweiterter regulärer Ausdruck mit {version}'
         required: false
         type: string
         default: 'Version {version}'
       changelog-file:
-        description: 'Changelog mit Abschnitten "## X.Y.Z" (leer = Release-Text von GitHub erzeugen lassen)'
+        description: 'Changelog with ## X.Y.Z (empty = generated notes) / Changelog mit ## X.Y.Z (leer = erzeugte Hinweise)'
         required: false
         type: string
         default: 'CHANGELOG.md'
       install-note-de:
-        description: 'Optional: zusätzlicher deutscher Hinweis unter der Installationsanleitung'
+        description: 'Optional German installation note / Optionaler deutscher Installationshinweis'
         required: false
         type: string
         default: ''
       install-note-en:
-        description: 'Optional: zusätzlicher englischer Hinweis unter der Installationsanleitung'
+        description: 'Optional English installation note / Optionaler englischer Installationshinweis'
         required: false
         type: string
         default: ''
       php-version:
-        description: 'PHP-Version für die Syntaxprüfung'
+        description: 'PHP version for syntax check / PHP-Version für Syntaxprüfung'
         required: false
         type: string
         default: '8.2'
@@ -63,6 +55,7 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
       PLUGIN_NAME: ${{ inputs.plugin-name }}
       RELEASE_TITLE: ${{ inputs.release-title }}
@@ -73,112 +66,176 @@ jobs:
       INSTALL_NOTE_DE: ${{ inputs.install-note-de }}
       INSTALL_NOTE_EN: ${{ inputs.install-note-en }}
     steps:
-      - name: Code holen
+      - name: Checkout / Code holen
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: PHP einrichten
+      - name: Set up PHP / PHP einrichten
         uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: ${{ inputs.php-version }}
           coverage: none
 
-      - name: Eingaben prüfen
+      - name: Validate release metadata / Release-Metadaten prüfen
         run: |
-          [[ "$PLUGIN_NAME" =~ ^[a-z0-9_-]+$ ]] || { echo "::error::plugin-name '$PLUGIN_NAME' darf nur a-z, 0-9, _ und - enthalten"; exit 1; }
-          [[ "$GITHUB_REF_TYPE" = "tag" ]] || { echo "::error::Der Release-Workflow läuft nur für Tags (aktuell: $GITHUB_REF_TYPE $GITHUB_REF_NAME)"; exit 1; }
+          python3 - <<'PY'
+          import json, os, re, subprocess, sys
+          from pathlib import Path
 
-      - name: Versionsnummern prüfen
+          def fail(message):
+              sys.exit("Release validation failed / Release-Prüfung fehlgeschlagen: " + message)
+
+          def read_file(name):
+              path = Path(name)
+              if path.is_absolute() or ".." in path.parts or not path.is_file() or path.is_symlink() or not path.resolve().is_relative_to(Path.cwd()):
+                  fail("Invalid or missing file / Ungültige oder fehlende Datei")
+              return path.read_text(encoding="utf-8")
+
+          def git(*args):
+              return subprocess.check_output(["git", *args], text=True, stderr=subprocess.DEVNULL).strip()
+
+          env = os.environ
+          numeric = r"(?:0|[1-9][0-9]*)"
+          identifier = r"(?:0|[1-9][0-9]*|[0-9A-Za-z-]*[A-Za-z-][0-9A-Za-z-]*)"
+          prerelease = rf"{identifier}(?:\.{identifier})*"
+          build = r"[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*"
+          match = re.fullmatch(rf"v({numeric}\.{numeric}\.{numeric}(?:-({prerelease}))?(?:\+{build})?)", env["GITHUB_REF_NAME"])
+          if env["GITHUB_REF_TYPE"] != "tag" or not match:
+              fail("Expected a v-prefixed SemVer tag / SemVer-Tag mit v erwartet")
+          version = match[1]
+          plugin = env["PLUGIN_NAME"]
+          if not re.fullmatch(r"[a-z0-9_][a-z0-9_-]*", plugin) or not env["RELEASE_TITLE"].strip():
+              fail("Invalid plugin name or release title / Ungültiger Plugin-Name oder Release-Titel")
+          try:
+              head = git("rev-parse", "HEAD")
+              if head != git("rev-parse", f"refs/tags/{env['GITHUB_REF_NAME']}^{{commit}}") or head != git("rev-parse", env["GITHUB_SHA"] + "^{commit}"):
+                  fail("Tag and checkout differ / Tag und Checkout weichen ab")
+              manifest = json.loads(read_file("plugin.json"))
+              if not isinstance(manifest, dict) or manifest.get("version") != version:
+                  fail("plugin.json version mismatch / Abweichende Version in plugin.json")
+              if env["VERSION_CONSTANT"]:
+                  filename, separator, name = env["VERSION_CONSTANT"].rpartition(":")
+                  if not separator or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name):
+                      fail("Invalid file:CONSTANT / Ungültige Datei:KONSTANTE")
+                  values = re.findall(rf"\bconst\s+{name}\s*=\s*(['\"])([^'\"]+)\1\s*;", read_file(filename))
+                  if len(values) != 1 or values[0][1] != version:
+                      fail("PHP constant mismatch / Abweichende PHP-Konstante")
+              if env["README_FILES"].split():
+                  pattern = env["README_PATTERN"]
+                  if "{version}" not in pattern:
+                      fail("README pattern needs {version} / README-Muster benötigt {version}")
+                  # EN: Keep caller-provided ERE syntax. DE: ERE-Syntax des Aufrufers beibehalten.
+                  escaped = version.replace(".", r"\.").replace("+", r"\+")
+                  regex = pattern.replace("{version}", escaped)
+                  if pattern == "Version {version}":
+                      regex += r"([^[:alnum:].+-]|$)"
+                  for filename in env["README_FILES"].split():
+                      result = subprocess.run(["grep", "-Eq", "--", regex], input=read_file(filename), text=True, stderr=subprocess.DEVNULL)
+                      if result.returncode:
+                          fail("README version or pattern mismatch / Abweichende README-Version oder ungültiges Muster")
+              if env["CHANGELOG_FILE"]:
+                  lines = read_file(env["CHANGELOG_FILE"]).splitlines()
+                  matches = [i for i, line in enumerate(lines) if line == "## " + version or line.startswith("## " + version + " ")]
+                  if len(matches) != 1:
+                      fail("Missing or repeated changelog section / Fehlender oder doppelter Changelog-Abschnitt")
+                  start = matches[0] + 1
+                  end = next((i for i in range(start, len(lines)) if lines[i].startswith("## ")), len(lines))
+                  notes = "\n".join(lines[start:end])
+              else:
+                  notes = ""
+              import tempfile
+              output = Path(tempfile.mkdtemp(prefix="admidio-release-", dir=env["RUNNER_TEMP"]))
+              (output / "release-notes.md").write_text(notes + "\n", encoding="utf-8")
+              with open(env["GITHUB_ENV"], "a", encoding="utf-8") as file:
+                  file.write(f"VERSION={version}\nPRERELEASE={str(match[2] is not None).lower()}\nRELEASE_COMMIT={head}\nRELEASE_DIR={output}\n")
+          except (OSError, ValueError, subprocess.CalledProcessError):
+              fail("Metadata or Git read error / Metadaten- oder Git-Lesefehler")
+          PY
+
+      - name: Build and verify ZIP / ZIP erstellen und prüfen
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-          # Punkte in der Version für reguläre Ausdrücke maskieren
-          VERSION_RE="${VERSION//./\\.}"
+          python3 - <<'PY'
+          import hashlib, json, os, stat, subprocess, sys, zipfile
+          from pathlib import Path, PurePosixPath
+          from xml.etree import ElementTree
 
-          JSON=$(php -r 'echo json_decode(file_get_contents("plugin.json"))->version ?? "";')
-          [ "$JSON" = "$VERSION" ] || { echo "::error::version '$JSON' in plugin.json passt nicht zu $GITHUB_REF_NAME"; exit 1; }
+          def fail(message):
+              sys.exit("Package validation failed / Paketprüfung fehlgeschlagen: " + message)
 
-          if [ -n "$VERSION_CONSTANT" ]; then
-            DATEI="${VERSION_CONSTANT%%:*}"
-            NAME="${VERSION_CONSTANT#*:}"
-            CODE=$(grep -oP "const ${NAME} = '\K[^']+" "$DATEI" || true)
-            [ "$CODE" = "$VERSION" ] || { echo "::error::$NAME '$CODE' in $DATEI passt nicht zu $GITHUB_REF_NAME"; exit 1; }
-          fi
+          env = os.environ
+          plugin, version = env["PLUGIN_NAME"], env["VERSION"]
+          output = Path(env["RELEASE_DIR"])
+          name = f"{plugin}-{version}.zip"
+          archive = output / name
+          try:
+              subprocess.run(["git", "archive", "--format=zip", f"--prefix={plugin}/", "-o", str(archive), env["RELEASE_COMMIT"]], check=True)
+              with zipfile.ZipFile(archive) as package:
+                  seen = set()
+                  php = []
+                  for entry in package.infolist():
+                      path = PurePosixPath(entry.filename)
+                      mode = entry.external_attr >> 16
+                      parts = entry.filename.rstrip("/").split("/")
+                      if path.is_absolute() or any(part in ("", ".", "..") for part in parts) or "\\" in entry.filename or any(ord(char) < 32 or ord(char) == 127 for char in entry.filename) or parts[0] != plugin or entry.filename in seen or stat.S_ISLNK(mode):
+                          fail("Unsafe or duplicate ZIP entry / Unsicherer oder doppelter ZIP-Eintrag")
+                      seen.add(entry.filename)
+                      if not entry.is_dir() and entry.filename.endswith(".php") and parts[1] != "vendor":
+                          php.append(entry)
+                  if package.testzip() is not None:
+                      fail("ZIP CRC mismatch / ZIP-CRC-Prüfung fehlgeschlagen")
+                  manifest = json.loads(package.read(f"{plugin}/plugin.json"))
+                  if not isinstance(manifest, dict) or manifest.get("version") != version:
+                      fail("Packaged manifest mismatch / Abweichendes Manifest im ZIP")
+                  if not php:
+                      fail("No packaged PHP files / Keine PHP-Dateien im Paket")
+                  for entry in php:
+                      # EN: Lint the exact shipped bytes, not the working tree.
+                      # DE: Exakt die ausgelieferten Bytes statt des Arbeitsbaums prüfen.
+                      lint_file = output / "lint.php"
+                      lint_file.write_bytes(package.read(entry))
+                      if subprocess.run(["php", "-l", str(lint_file)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode:
+                          fail("PHP syntax error in package / PHP-Syntaxfehler im Paket")
+                  (output / "lint.php").unlink()
+                  for entry in package.infolist():
+                      parts = PurePosixPath(entry.filename).parts
+                      if len(parts) == 3 and parts[1] == "languages" and entry.filename.endswith(".xml"):
+                          ElementTree.fromstring(package.read(entry))
+                  if any(entry.startswith(f"{plugin}/.github/") for entry in seen):
+                      print("::warning::.github/ included; configure export-ignore / .github/ enthalten; export-ignore konfigurieren")
+              if not Path(".gitattributes").is_file():
+                  print("::warning::.gitattributes missing / .gitattributes fehlt")
+              with archive.open("rb") as file:
+                  sha = hashlib.file_digest(file, "sha256").hexdigest()
+              with open(env["GITHUB_ENV"], "a", encoding="utf-8") as file:
+                  file.write(f"SHA256={sha}\n")
+              with open(env["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as file:
+                  file.write(f"### {name}\n\n| | |\n|---|---|\n| Version | {version} |\n| SHA-256 | `{sha}` |\n| PHP files / PHP-Dateien | {len(php)} |\n")
+          except (OSError, ValueError, KeyError, zipfile.BadZipFile, ElementTree.ParseError, subprocess.CalledProcessError):
+              fail("Archive, manifest or XML error / Archiv-, Manifest- oder XML-Fehler")
+          PY
 
-          MUSTER="${README_PATTERN//\{version\}/$VERSION_RE}"
-          for f in $README_FILES; do
-            [ -f "$f" ] || { echo "::error::$f fehlt"; exit 1; }
-            grep -Eq -- "$MUSTER" "$f" || { echo "::error::$f enthält nicht '${README_PATTERN//\{version\}/$VERSION}'"; exit 1; }
-          done
-
-          if [ -n "$CHANGELOG_FILE" ]; then
-            grep -Eq "^## ${VERSION_RE}( |$)" "$CHANGELOG_FILE" || { echo "::error::$CHANGELOG_FILE hat keinen Abschnitt '## $VERSION'"; exit 1; }
-          fi
-
-      - name: PHP-Syntax prüfen
+      - name: Prepare release notes / Release-Text zusammenstellen
         run: |
-          find . -name '*.php' -not -path './.git/*' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
-
-      - name: Sprachdateien prüfen
-        run: |
-          shopt -s nullglob
-          for f in languages/*.xml; do
-            # shellcheck disable=SC2016 # $argv und $x sind PHP-Variablen
-            php -r '$x = simplexml_load_file($argv[1]); if ($x === false) exit(1); echo $argv[1], ": ", count($x->string), " Texte\n";' "$f"
-          done
-
-      - name: Plugin-ZIP bauen
-        run: |
-          # git archive lässt alles weg, was in .gitattributes als export-ignore steht (docs/, .github/ ...)
-          git archive --format=zip --prefix="$PLUGIN_NAME/" -o "$PLUGIN_NAME-$VERSION.zip" HEAD
-          unzip -l "$PLUGIN_NAME-$VERSION.zip"
-          if unzip -l "$PLUGIN_NAME-$VERSION.zip" | grep -q "$PLUGIN_NAME/.github/"; then
-            echo "::warning::.github/ ist im ZIP. In .gitattributes fehlt '/.github export-ignore'."
-          fi
-
-      - name: SHA-256 berechnen
-        run: |
-          SHA256=$(sha256sum "$PLUGIN_NAME-$VERSION.zip" | cut -d' ' -f1)
-          echo "SHA256=$SHA256" >> "$GITHUB_ENV"
-          echo "SHA-256 von $PLUGIN_NAME-$VERSION.zip: $SHA256"
           {
-            echo "### $PLUGIN_NAME-$VERSION.zip"
-            echo ""
-            echo "| | |"
-            echo "|---|---|"
-            echo "| Version | $VERSION |"
-            echo "| SHA-256 | \`$SHA256\` |"
-            echo "| Download | $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/$PLUGIN_NAME-$VERSION.zip |"
-          } >> "$GITHUB_STEP_SUMMARY"
+            printf '\n**Installation (DE):** %s in Admidio 6 unter *Administration → Plugin-Manager* hochladen und aktivieren.\n' "\`$PLUGIN_NAME-$VERSION.zip\`"
+            printf '%s\n' "$INSTALL_NOTE_DE"
+            printf '\n**Installation (EN):** upload %s in Admidio 6 under *Administration → Plugin manager* and enable it.\n' "\`$PLUGIN_NAME-$VERSION.zip\`"
+            printf '%s\n' "$INSTALL_NOTE_EN"
+            printf '\n**SHA-256** (%s): %s\n' "\`$PLUGIN_NAME-$VERSION.zip\`" "\`$SHA256\`"
+          } >> "$RELEASE_DIR/release-notes.md"
 
-      - name: Release-Text zusammenstellen
-        run: |
-          : > release-notes.md
-          if [ -n "$CHANGELOG_FILE" ]; then
-            awk -v v="$VERSION" '
-              index($0, "## " v) == 1 && (length($0) == length("## " v) || substr($0, length("## " v) + 1, 1) == " ") { an=1; next }
-              an && /^## / { exit }
-              an           { print }
-            ' "$CHANGELOG_FILE" > release-notes.md
-          fi
-          {
-            echo ""
-            echo "**Installation:** \`$PLUGIN_NAME-$VERSION.zip\` in Admidio 6 unter *Administration → Plugin-Manager* hochladen und aktivieren."
-            if [ -n "$INSTALL_NOTE_DE" ]; then echo "$INSTALL_NOTE_DE"; fi
-            echo ""
-            echo "**Installation:** upload \`$PLUGIN_NAME-$VERSION.zip\` in Admidio 6 under *Administration → Plugin manager* and enable it."
-            if [ -n "$INSTALL_NOTE_EN" ]; then echo "$INSTALL_NOTE_EN"; fi
-            echo ""
-            echo "**SHA-256** (\`$PLUGIN_NAME-$VERSION.zip\`): \`$SHA256\`"
-          } >> release-notes.md
-          cat release-notes.md
-
-      - name: Release anlegen
+      - name: Publish release / Release veröffentlichen
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          ARGS=(--title "$RELEASE_TITLE $VERSION" --notes-file release-notes.md)
-          # Versionen wie 4.0.0-beta.1 als Vorabversion kennzeichnen
-          if [[ "$VERSION" == *-* ]]; then ARGS+=(--prerelease); fi
-          # Ohne Changelog ergänzt GitHub die Liste der Änderungen seit dem letzten Tag
-          if [ -z "$CHANGELOG_FILE" ]; then ARGS+=(--generate-notes); fi
+          cd "$RELEASE_DIR"
+          # EN: Recheck the remote tag and exact package immediately before publishing.
+          # DE: Remote-Tag und exaktes Paket unmittelbar vor Veröffentlichung erneut prüfen.
+          REMOTE_SHA=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)
+          [[ "$REMOTE_SHA" = "$RELEASE_COMMIT" ]] || { echo "::error::Remote tag changed / Remote-Tag geändert"; exit 1; }
+          printf '%s  %s\n' "$SHA256" "$PLUGIN_NAME-$VERSION.zip" | sha256sum --check --status
+          ARGS=(--repo "$GITHUB_REPOSITORY" --verify-tag --title "$RELEASE_TITLE $VERSION" --notes-file release-notes.md)
+          if [[ "$PRERELEASE" == true ]]; then ARGS+=(--prerelease); fi
+          if [[ -z "$CHANGELOG_FILE" ]]; then ARGS+=(--generate-notes); fi
           gh release create "$GITHUB_REF_NAME" "$PLUGIN_NAME-$VERSION.zip" "${ARGS[@]}"

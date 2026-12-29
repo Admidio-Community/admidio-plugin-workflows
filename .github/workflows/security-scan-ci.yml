@@ -1,0 +1,35 @@
+# EN: Regression tests and a live smoke test for the shared security workflow.
+# DE: Regressionstests und ein echter Smoke-Test des zentralen Sicherheits-Workflows.
+name: Security workflow CI / Sicherheits-Workflow-CI
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/plugin-security-scan.yml'
+      - '.github/workflows/security-scan-ci.yml'
+      - 'tests/test_security_scan.py'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/plugin-security-scan.yml'
+      - '.github/workflows/security-scan-ci.yml'
+      - 'tests/test_security_scan.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  policy-tests:
+    name: Exit policy tests / Exit-Regeltests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout / Code holen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Synthetic reports / Synthetische Berichte
+        run: python3 tests/test_security_scan.py
+  scanner-smoke:
+    name: Live scanner smoke test / Scanner-Funktionstest
+    uses: ./.github/workflows/plugin-security-scan.yml

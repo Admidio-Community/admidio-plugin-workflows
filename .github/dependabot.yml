@@ -1,4 +1,5 @@
-# Die Actions sind auf feste Commits gesetzt. Dependabot schlägt neue Versionen als Pull Request vor.
+# EN: Actions are pinned to commits; Dependabot proposes updates by pull request.
+# DE: Actions sind an Commits gebunden; Dependabot schlägt Updates per Pull Request vor.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -8,3 +9,4 @@ updates:
     groups:
       actions:
         patterns: [ '*' ]
+

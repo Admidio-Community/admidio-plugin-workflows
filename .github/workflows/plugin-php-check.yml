@@ -1,17 +1,12 @@
-# Gemeinsame PHP-Prüfung für Admidio-6-Plugins
-#
-# Prüft bei jedem Push die Syntax aller PHP-Dateien mit jeder unterstützten PHP-Version.
-# Syntaxfehler lassen die Prüfung scheitern, Hinweise auf veraltete Schreibweisen (Deprecated)
-# erscheinen nur als Warnung.
-#
-# Aufruf siehe README.md. Das aufrufende Repo muss "contents: read" erlauben.
-name: Plugin-PHP-Prüfung
+# EN: PHP syntax matrix; file discovery errors and syntax errors fail.
+# DE: PHP-Syntaxmatrix; Dateisuche- und Syntaxfehler führen zum Fehlschlag.
+name: PHP check / PHP-Prüfung
 
 on:
   workflow_call:
     inputs:
       php-versions:
-        description: 'PHP-Versionen als JSON-Liste. Admidio 6 verlangt mindestens 8.2.'
+        description: 'PHP versions as JSON array / PHP-Versionen als JSON-Liste'
         required: false
         type: string
         default: '["8.2", "8.3", "8.4", "8.5", "8.6"]'
@@ -24,40 +19,84 @@ jobs:
     name: PHP ${{ matrix.php }}
     runs-on: ubuntu-latest
     strategy:
-      # Alle Versionen zu Ende prüfen, auch wenn eine scheitert
+      # Complete all matrix jobs / Alle Matrix-Jobs abschließen
       fail-fast: false
       matrix:
         php: ${{ fromJSON(inputs.php-versions) }}
     steps:
-      - name: Code holen
+      - name: Checkout / Code holen
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: PHP einrichten
+      - name: Set up PHP / PHP einrichten
         uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: ${{ matrix.php }}
           coverage: none
 
-      - name: PHP-Syntax prüfen
+      - name: PHP syntax / PHP-Syntax
         run: |
-          anzahl=0
-          fehler=0
-          while IFS= read -r -d '' datei; do
-            datei="${datei#./}"
-            anzahl=$((anzahl + 1))
-            status=0
-            ausgabe=$(php -d display_errors=1 -d log_errors=0 -d error_reporting=-1 -l "$datei" 2>&1) || status=$?
-            # Erste Meldung mit Zeilennummer, z. B. "Parse error: ... in src/lib.php on line 3"
-            meldung=$(grep -m1 -E '^(PHP )?(Parse error|Fatal error|Deprecated|Warning):' <<< "$ausgabe" || true)
-            zeile=$(sed -nE 's/.* on line ([0-9]+)$/\1/p' <<< "$meldung")
-            if [ "$status" -ne 0 ]; then
-              fehler=$((fehler + 1))
-              echo "::error file=$datei,line=${zeile:-1}::${meldung:-$ausgabe}"
-            elif [ -n "$meldung" ]; then
-              echo "::warning file=$datei,line=${zeile:-1}::$meldung"
-            fi
-          done < <(find . -name '*.php' -not -path './.git/*' -not -path './vendor/*' -print0)
-          echo "$anzahl PHP-Dateien geprüft, $fehler mit Fehlern"
-          [ "$fehler" -eq 0 ]
+          python3 - <<'PY'
+          import os
+          import re
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          def escape(value, prop=False):
+              value = str(value).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+              return value.replace(":", "%3A").replace(",", "%2C") if prop else value
+
+          def emit(level, path, message, line=1):
+              print(f"::{level} file={escape(path, True)},line={line}::{escape(message)}")
+
+          def walk_error(exc):
+              raise exc
+
+          try:
+              paths = []
+              for directory, folders, files in os.walk(".", onerror=walk_error):
+                  if directory == ".":
+                      folders[:] = [f for f in folders if f not in {".git", "vendor"}]
+                  for name in files:
+                      if name.endswith(".php"):
+                          paths.append(Path(directory) / name)
+          except OSError:
+              print("::error::PHP file discovery failed / PHP-Dateisuche fehlgeschlagen")
+              sys.exit(1)
+
+          if not paths:
+              print("::error::No PHP files found / Keine PHP-Dateien gefunden")
+              sys.exit(1)
+
+          errors = warnings = 0
+          for path in sorted(paths):
+              try:
+                  completed = subprocess.run(
+                      ["php", "-d", "display_errors=1", "-d", "log_errors=0",
+                       "-d", "error_reporting=-1", "-l", str(path.resolve())],
+                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+              except OSError:
+                  emit("error", path, "PHP process failed to start / PHP-Prozess konnte nicht starten")
+                  errors += 1
+                  continue
+              messages = [row for row in completed.stdout.splitlines()
+                          if re.match(r"^(PHP )?(Parse error|Fatal error|Deprecated|Warning):", row.strip())]
+              if completed.returncode:
+                  errors += 1
+                  message = messages[0] if messages else "PHP lint failed / PHP-Lint fehlgeschlagen"
+                  match = re.search(r" on line (\d+)$", message)
+                  emit("error", path, message, int(match.group(1)) if match else 1)
+              else:
+                  for message in messages:
+                      warnings += 1
+                      match = re.search(r" on line (\d+)$", message)
+                      emit("warning", path, message, int(match.group(1)) if match else 1)
+
+          result = f"{len(paths)} PHP files / PHP-Dateien; {errors} errors / Fehler; {warnings} warnings / Warnungen"
+          print(result)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as file:
+              file.write("### PHP syntax / PHP-Syntax\n\n" + result + "\n")
+          sys.exit(1 if errors else 0)
+          PY

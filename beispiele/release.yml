@@ -1,6 +1,8 @@
-# Release bauen, sobald ein Tag wie v1.0.0 gepusht wird.
-# Die eigentlichen Schritte stehen zentral in Admidio-Community/admidio-plugin-workflows.
-name: Release
+# EN: Build a release when a SemVer tag such as v1.0.0 is pushed.
+# DE: Release bauen, sobald ein SemVer-Tag wie v1.0.0 gepusht wird.
+# EN: The central workflow validates versions and packages the plugin.
+# DE: Der zentrale Workflow prüft Versionen und paketiert das Plugin.
+name: Plugin release / Plugin-Release
 
 on:
   push:
@@ -15,11 +17,12 @@ jobs:
     uses: Admidio-Community/admidio-plugin-workflows/.github/workflows/plugin-release.yml@v1
     with:
       plugin-name: meinplugin
-      release-title: 'Mein Plugin für Admidio (meinplugin)'
-      # optional:
+      release-title: 'Mein Plugin / My plugin for Admidio'
+      # Optional / Optional:
       # version-constant: 'src/lib.php:MP_VERSION'
       # readme-files: 'README.md README.de.md'
       # readme-pattern: 'Version {version}'
       # changelog-file: 'CHANGELOG.md'
       # install-note-de: 'Vor einem Update eine Datensicherung anlegen.'
       # install-note-en: 'Create a backup before updating.'
+

@@ -1,0 +1,39 @@
+# EN: Regression tests for shared language and PHP syntax checks.
+# DE: Regressionstests für zentrale Sprach- und PHP-Syntaxprüfungen.
+name: Quality workflow CI / Qualitäts-Workflow-CI
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/plugin-code-check.yml'
+      - '.github/workflows/plugin-php-check.yml'
+      - '.github/workflows/quality-check-ci.yml'
+      - 'tests/test_quality_checks.py'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/plugin-code-check.yml'
+      - '.github/workflows/plugin-php-check.yml'
+      - '.github/workflows/quality-check-ci.yml'
+      - 'tests/test_quality_checks.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality-tests:
+    name: Language and PHP tests / Sprach- und PHP-Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout / Code holen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up PHP / PHP einrichten
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.2'
+          coverage: none
+      - name: Run fixtures / Testdaten prüfen
+        run: python3 tests/test_quality_checks.py
