@@ -49,7 +49,7 @@ Das Lint-Badge zeigt die Prüfung des Workflow-Repositories selbst (der Entwickl
 
 ## Einschränkungen
 
-Die Workflow-Suite enthält kein installierbares Admidio-Plugin und speichert keine eigenen Anwendungsdaten. PHP-Versionen in der Syntaxmatrix belegen keine Laufzeit- oder Datenbankkompatibilität. PHPUnit, Datenbank-Integration und automatisierte UI-Barrierefreiheit sind nicht enthalten. Die vollständige Plugin-Integration des Entwicklungskandidaten ist noch nicht nachgewiesen.
+Die Workflow-Suite enthält kein installierbares Admidio-Plugin und speichert keine eigenen Anwendungsdaten. PHP-Versionen in der Syntaxmatrix belegen keine Laufzeit- oder Datenbankkompatibilität. PHPUnit, Datenbank-Integration und automatisierte UI-Barrierefreiheit sind nicht enthalten. Synthetische Integrationsprüfungen führen die produktiven run-Blöcke mit echtem PHP, öffentlichem Admidio-Kern, lokal getaggtem ZIP und echten Sicherheitswerkzeugen aus. Die Integration in einzelne Plugin-Repositories und eine tatsächliche Release-Veröffentlichung sind nicht nachgewiesen.
 
 ## Voraussetzungen
 
@@ -271,7 +271,7 @@ Vertraulicher Meldeweg: [Sicherheitsrichtlinie](SECURITY.md).
 
 Die bestehenden Workflows prüfen Syntax, Code, Paketbau und ausgewählte Sicherheitseigenschaften. PHPUnit-, Datenbank-Integrationstests und automatisierte UI-Barrierefreiheitstests werden derzeit von dieser Workflow-Suite nicht bereitgestellt. Sie sind als separat geprüfte Funktionen zu ergänzen; ein grüner Lint- oder Sicherheits-Check ist kein Laufzeitqualitätsnachweis.
 
-Regressionstests: [Sicherheit](tests/test_security_scan.py), [Qualität](tests/test_quality_checks.py), [Release](tests/test_release.py) und [Dokumentation](tests/test_documentation.py). Lokal mit Python 3 ausführen; für echte PHP-Testfälle zusätzlich PHP 8.2 installieren. CI führt die Tests auf GitHub aus. Siehe [Prüfkriterien](docs/QUALITY.md).
+Regressionstests: [Sicherheit](tests/test_security_scan.py), [Qualität](tests/test_quality_checks.py), [Release](tests/test_release.py), [Dokumentation](tests/test_documentation.py) und [Integration](tests/test_integration.py). Lokal mit Python 3 ausführen; für echte PHP-Testfälle zusätzlich PHP 8.2 installieren. CI führt die Tests auf GitHub aus. Siehe [Qualitäts- und Integrationskriterien](docs/QUALITY.md) und [Integrations-CI-Ergebnisse](https://github.com/Admidio-Community/admidio-plugin-workflows/actions/workflows/integration-ci.yml).
 
 ## Mitwirken
 

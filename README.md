@@ -49,7 +49,7 @@ The lint badge reports validation of the workflow repository itself (the develop
 
 ## Limitations
 
-The workflow suite is not an installable Admidio plugin and stores no application data of its own. PHP versions in the syntax matrix do not establish runtime or database compatibility. PHPUnit, database integration and automated UI accessibility are not included. Full plugin integration of the development candidate has not yet been demonstrated.
+The workflow suite is not an installable Admidio plugin and stores no application data of its own. PHP versions in the syntax matrix do not establish runtime or database compatibility. PHPUnit, database integration and automated UI accessibility are not included. Synthetic integration checks exercise the production run blocks using real PHP, the public Admidio core, a local tagged ZIP and actual security tools. Integration in individual plugin repositories and real release publication are not demonstrated.
 
 ## Requirements
 
@@ -271,7 +271,7 @@ Confidential reporting: [security policy](SECURITY.md).
 
 The existing workflows validate syntax, code, packaging and selected security properties. PHPUnit, database integration tests and automated UI accessibility tests are not currently provided by this workflow suite. Add them as separately reviewed capabilities rather than interpreting a green lint or security check as proof of runtime quality.
 
-Regression tests: [security](tests/test_security_scan.py), [quality](tests/test_quality_checks.py), [release](tests/test_release.py) and [documentation](tests/test_documentation.py). Run with Python 3 locally; install PHP 8.2 for real PHP fixtures. CI runs the tests on GitHub. See [quality criteria](docs/QUALITY.md).
+Regression tests: [security](tests/test_security_scan.py), [quality](tests/test_quality_checks.py), [release](tests/test_release.py), [documentation](tests/test_documentation.py), and [integration](tests/test_integration.py). Run with Python 3 locally; install PHP 8.2 for real PHP fixtures. CI runs the tests on GitHub. See [quality and integration criteria](docs/QUALITY.md) and [integration CI results](https://github.com/Admidio-Community/admidio-plugin-workflows/actions/workflows/integration-ci.yml).
 
 ## Contributing
 
