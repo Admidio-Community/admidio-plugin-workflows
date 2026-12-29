@@ -23,15 +23,15 @@ Part of the independent [Admidio Community](https://github.com/Admidio-Community
 |---|---|
 | Project ID | `admidio-plugin-workflows` |
 | Type | Reusable workflows; no installable Admidio plugin |
-| Versioned reference | `@v1` |
-| Documented version tag | [v1.2.0](https://github.com/Admidio-Community/admidio-plugin-workflows/tree/v1.2.0) |
-| Proposed version tag | `v1.3.0` – [Changelog](CHANGELOG.md) · [release plan](RELEASE.md) |
+| Moving major reference | `@v1` (still points to v1.2.0) |
+| Previous version tag | [v1.2.0](https://github.com/Admidio-Community/admidio-plugin-workflows/tree/v1.2.0) |
+| Version-specific release | `v1.3.0` – [Changelog](CHANGELOG.md) · [release plan](RELEASE.md) |
 | Scope | Admidio 6 plugin automation |
 | CI | [Workflow lint runs](https://github.com/Admidio-Community/admidio-plugin-workflows/actions/workflows/actionlint.yml) |
 
-The lint badge reports validation of the workflow repository itself (the development candidate also runs documentation checks in the same CI); it does not certify individual plugins, security, database compatibility or production readiness. Each calling repository has its own check results.
+The lint badge reports validation of the workflow repository itself (including documentation checks); it does not certify individual plugins, security, database compatibility or production readiness. Each calling repository has its own check results.
 
-**Release status:** `@v1` is the previously published interface. The AC-CI-02 development branch is a review candidate, not approved for production use. The [independent synthetic pilot](https://github.com/Admidio-Community/admidio-plugin-workflows-pilot) passed, including an actual test prerelease. Production plugin integration and joint maintainer approval remain pending.
+**Release status:** `v1.3.0` is approved for version-specific publication; see [GitHub Releases](https://github.com/Admidio-Community/admidio-plugin-workflows/releases) for publication status. The moving `@v1` remains on v1.2.0 until a separate rollout decision. The [independent synthetic pilot](https://github.com/Admidio-Community/admidio-plugin-workflows-pilot) passed, including an actual test prerelease. Production plugin integration remains untested.
 
 ## Contents
 
@@ -57,7 +57,7 @@ The workflow suite is not an installable Admidio plugin and stores no applicatio
 - Admidio 6 plugin project; PHP syntax checks use the configured PHP version matrix. This does not imply runtime compatibility.
 - The central workflow repository is public so that public and private calling repositories can access it, subject to their Actions policy. Private reusable workflow access is restricted by GitHub settings and cannot serve public callers.
 - To exclude `.github/` and `docs/` from plugin ZIP files, configure `.gitattributes` with `export-ignore`. The release workflow warns if the file is absent.
-- **Development candidate (AC-CI-02.2, not yet released):** Gitleaks uses the standalone CLI, without an organization Action license, and scans all fetched Git refs with redacted output. Semgrep and Gitleaks use immutable container digests. The existing `@v1` tag still uses the previous workflow until a reviewed release.
+- **Version v1.3.0 (AC-CI-02.2):** Gitleaks uses the standalone CLI, without an organization Action license, and scans all fetched Git refs with redacted output. Semgrep and Gitleaks use immutable container digests. The existing `@v1` tag still uses the previous workflow until a separately approved rollout.
 
 ## Installation and usage
 
@@ -162,8 +162,8 @@ on:
 
 permissions:
   contents: read
-  # EN: Required by the current v1 Gitleaks action until the candidate is released.
-  # DE: Von der aktuellen v1-Gitleaks-Action bis zur Freigabe des Kandidaten benötigt.
+  # EN: Required by the previous Gitleaks action as long as @v1 remains on v1.2.0.
+  # DE: Von der bisherigen Gitleaks-Action benötigt, solange @v1 auf v1.2.0 bleibt.
   pull-requests: read
 
 jobs:
@@ -179,7 +179,7 @@ jobs:
 
 ## Updating and versioning
 
-Plugins call `@v1`. For backward-compatible changes, maintainers can create a **new, unused** version tag (example below), then update the moving major-version tag after review and successful checks. Do not overwrite an existing version-specific tag. The proposed `v1.3.0` and the separate approval of the moving tag are described in the [release plan](RELEASE.md).
+Plugins call `@v1`. For backward-compatible changes, maintainers can create a **new, unused** version tag (example below), then update the moving major-version tag after review and successful checks. Do not overwrite an existing version-specific tag. The version-specific `v1.3.0` and the separate approval of the moving tag are described in the [release plan](RELEASE.md).
 
 1. Create and publish a new, unused version-specific tag on the reviewed commit.
 2. Check release notes and all test results; record the previous `v1` commit as a rollback reference.
@@ -193,7 +193,7 @@ Referenced GitHub Actions are pinned to commits with version comments. Dependabo
 
 The calling repository grants the workflow's `permissions`; a reusable workflow cannot elevate them above the caller's permissions. Only the release example requires repository content write permission. Confirm the trigger configuration before creating a release tag.
 
-The `@v1` security scan also requires `pull-requests: read`; the development candidate needs only `contents: read`. Scanners and analysis tools process checked-out plugin source on GitHub Actions; candidate Gitleaks runs offline with redacted output. Semgrep fetches configured rulesets; do not supply secrets as workflow inputs.
+The `@v1` security scan also requires `pull-requests: read`; `v1.3.0` needs only `contents: read`. Scanners and analysis tools process checked-out plugin source on GitHub Actions; Gitleaks in `v1.3.0` runs offline with redacted output. Semgrep fetches configured rulesets; do not supply secrets as workflow inputs.
 
 ## Configuration
 
@@ -210,7 +210,7 @@ The `@v1` security scan also requires `pull-requests: read`; the development can
 | `install-note-de`, `install-note-en` | No | Empty | Additional installation note for each language |
 | `php-version` | No | `8.2` | PHP version for `php -l` |
 
-**Development candidate AC-CI-02.4:** Release tags must be v-prefixed SemVer, including optional prerelease and build metadata. The tag, checkout, plugin manifest and configured version sources must agree. Plugin names must not start with a hyphen. Custom README extended regular expressions must contain `{version}` and specify appropriate version boundaries; the default rejects longer versions. The ZIP is built from the validated commit with `git archive`, rejects unsafe or duplicate entries and symlinks, requires the packaged manifest and at least one non-vendor PHP file, and checks CRC, packaged PHP syntax and XML. The release step checks the remote tag and SHA-256 again and uses `--verify-tag`; it does not intentionally create tags or overwrite releases. Build metadata alone is not a prerelease. The existing `@v1` behavior remains unchanged until review and release.
+**Version v1.3.0 (AC-CI-02.4):** Release tags must be v-prefixed SemVer, including optional prerelease and build metadata. The tag, checkout, plugin manifest and configured version sources must agree. Plugin names must not start with a hyphen. Custom README extended regular expressions must contain `{version}` and specify appropriate version boundaries; the default rejects longer versions. The ZIP is built from the validated commit with `git archive`, rejects unsafe or duplicate entries and symlinks, requires the packaged manifest and at least one non-vendor PHP file, and checks CRC, packaged PHP syntax and XML. The release step checks the remote tag and SHA-256 again and uses `--verify-tag`; it does not intentionally create tags or overwrite releases. Build metadata alone is not a prerelease. The existing `@v1` behavior remains unchanged until a separate rollout decision.
 
 ### plugin-php-check.yml
 
@@ -228,7 +228,7 @@ The `@v1` security scan also requires `pull-requests: read`; the development can
 
 Admidio sets globals such as `$gDb` and constants `TABLE_PREFIX`, `ADMIDIO_URL` and `ADMIDIO_PATH` at runtime; they are not reported as missing. PHPStan excludes `vendor/` and `libs/`. Its version is fixed in the workflow and updated manually.
 
-**Development candidate AC-CI-02.3:** Missing English reference, missing required languages, invalid XML, empty/missing or duplicate keys and differences from the English reference fail the check. Only when `required-languages` is explicitly empty and no XML language files exist may the check be skipped with a notice. PHP syntax checking fails on missing PHP files, file discovery errors or syntax errors; deprecated syntax remains advisory. Inputs and defaults are unchanged. `@v1` retains the previous behavior until release.
+**Version v1.3.0 (AC-CI-02.3):** Missing English reference, missing required languages, invalid XML, empty/missing or duplicate keys and differences from the English reference fail the check. Only when `required-languages` is explicitly empty and no XML language files exist may the check be skipped with a notice. PHP syntax checking fails on missing PHP files, file discovery errors or syntax errors; deprecated syntax remains advisory. Inputs and defaults are unchanged. `@v1` retains the previous behavior until a separate rollout decision.
 
 ### plugin-security-scan.yml
 
@@ -243,7 +243,7 @@ Admidio sets globals such as `$gDb` and constants `TABLE_PREFIX`, `ADMIDIO_URL` 
 
 ## Languages
 
-Documentation is maintained in [English](README.md) and [German](README.de.md) with equivalent content. Candidate workflow titles, descriptions, check steps and summary messages authored here are bilingual; technical IDs, source code, license text and third-party tool output remain in their original form. `@v1` retains its existing messages until release.
+Documentation is maintained in [English](README.md) and [German](README.de.md) with equivalent content. Workflow titles in `v1.3.0`, descriptions, check steps and summary messages authored here are bilingual; technical IDs, source code, license text and third-party tool output remain in their original form. `@v1` retains its existing messages until a separate rollout decision.
 
 ## Accessibility
 
@@ -255,11 +255,11 @@ Badge backgrounds with white text meet a calculated minimum of 4.5:1. Automated 
 
 ### Make Semgrep blocking
 
-By default, Semgrep reports findings as code annotations and a run-summary table without failing the run. A green run therefore does not mean there were no findings. In the development candidate, scanner failures, report errors, missing/malformed reports and inconsistent exit codes always fail the job, even in advisory mode. The existing `@v1` tag still uses the previous behavior.
+By default, Semgrep reports findings as code annotations and a run-summary table without failing the run. A green run therefore does not mean there were no findings. In `v1.3.0`, scanner failures, report errors, missing/malformed reports and inconsistent exit codes always fail the job, even in advisory mode. The existing `@v1` tag still uses the previous behavior.
 
 1. Review all findings and fix actual problems.
 2. Mark justified false positives in the affected line with `// nosemgrep: <rule-ID>` and a brief explanation. Use `semgrep-exclude-rules` only for rules that are genuinely inapplicable.
-3. Set `semgrep-blocking: true` in the calling plugin's workflow to fail on findings (the development candidate already fails on scan errors regardless of this setting).
+3. Set `semgrep-blocking: true` in the calling plugin's workflow to fail on findings (`v1.3.0` already fails on scan errors regardless of this setting).
 
 Composer Audit and Psalm run only when their required configuration or lockfile exists. Never paste secrets into workflow YAML or public issues. Report sensitive vulnerabilities privately to the maintainers, using GitHub private vulnerability reporting if enabled.
 

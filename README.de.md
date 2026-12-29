@@ -23,15 +23,15 @@ Teil der unabhängigen [Admidio Community](https://github.com/Admidio-Community)
 |---|---|
 | Projekt-ID | `admidio-plugin-workflows` |
 | Typ | Wiederverwendbare Workflows; kein installierbares Admidio-Plugin |
-| Versionierte Referenz | `@v1` |
-| Dokumentierter Versions-Tag | [v1.2.0](https://github.com/Admidio-Community/admidio-plugin-workflows/tree/v1.2.0) |
-| Geplanter Versions-Tag | `v1.3.0` – [Änderungsprotokoll](CHANGELOG.md) · [Freigabeplan](RELEASE.md) |
+| Bewegliche Hauptversionsreferenz | `@v1` (zeigt weiterhin auf v1.2.0) |
+| Vorheriger Versions-Tag | [v1.2.0](https://github.com/Admidio-Community/admidio-plugin-workflows/tree/v1.2.0) |
+| Versionsspezifische Freigabe | `v1.3.0` – [Änderungsprotokoll](CHANGELOG.md) · [Freigabeplan](RELEASE.md) |
 | Geltungsbereich | Automatisierung von Admidio-6-Plugins |
 | CI | [Läufe der Workflow-Prüfung](https://github.com/Admidio-Community/admidio-plugin-workflows/actions/workflows/actionlint.yml) |
 
-Das Lint-Badge zeigt die Prüfung des Workflow-Repositories selbst (der Entwicklungskandidat führt in derselben CI zusätzlich Dokumentationsprüfungen aus); es bescheinigt weder einzelnen Plugins noch der Sicherheit, Datenbankkompatibilität oder Produktivreife ein positives Ergebnis. Jedes aufrufende Repository hat eigene Prüfergebnisse.
+Das Lint-Badge zeigt die Prüfung des Workflow-Repositories selbst (einschließlich Dokumentationsprüfungen); es bescheinigt weder einzelnen Plugins noch der Sicherheit, Datenbankkompatibilität oder Produktivreife ein positives Ergebnis. Jedes aufrufende Repository hat eigene Prüfergebnisse.
 
-**Freigabestand:** `@v1` ist die bisherige veröffentlichte Schnittstelle. Der Entwicklungszweig AC-CI-02 ist ein Prüfkandidat, nicht zur produktiven Nutzung freigegeben. Der [unabhängige synthetische Pilot](https://github.com/Admidio-Community/admidio-plugin-workflows-pilot) bestand einschließlich einer tatsächlichen Test-Vorabversion. Die Integration in produktive Plugin-Repositories und die gemeinsame Maintainer-Freigabe stehen aus.
+**Freigabestand:** `v1.3.0` ist zur versionsspezifischen Veröffentlichung freigegeben; den Veröffentlichungsstatus zeigen die [GitHub-Releases](https://github.com/Admidio-Community/admidio-plugin-workflows/releases). Der bewegliche Tag `@v1` bleibt bis zur gesonderten Rollout-Entscheidung auf v1.2.0. Der [unabhängige synthetische Pilot](https://github.com/Admidio-Community/admidio-plugin-workflows-pilot) bestand einschließlich einer tatsächlichen Test-Vorabversion. Die Integration in produktive Plugin-Repositories bleibt ungeprüft.
 
 ## Inhalt
 
@@ -57,7 +57,7 @@ Die Workflow-Suite enthält kein installierbares Admidio-Plugin und speichert ke
 - Admidio-6-Plugin-Projekt; PHP-Syntaxprüfungen verwenden die konfigurierte PHP-Versionsmatrix. Daraus folgt keine Laufzeitkompatibilität.
 - Das zentrale Workflow-Repository ist öffentlich, damit öffentliche und private aufrufende Repositories es entsprechend ihrer Actions-Richtlinien verwenden können. Private wiederverwendbare Workflows sind durch GitHub-Einstellungen beschränkt und können nicht von öffentlichen Repositories verwendet werden.
 - Damit `.github/` und `docs/` nicht im Plugin-ZIP landen, `.gitattributes` mit `export-ignore` konfigurieren. Der Release-Workflow warnt, wenn die Datei fehlt.
-- **Entwicklungskandidat (AC-CI-02.2, noch nicht freigegeben):** Gitleaks verwendet die eigenständige CLI ohne Organisationslizenz für die Action und prüft alle geladenen Git-Refs mit maskierter Ausgabe. Semgrep und Gitleaks verwenden unveränderliche Container-Digests. Der vorhandene Tag `@v1` nutzt bis zur geprüften Freigabe den bisherigen Workflow.
+- **Version v1.3.0 (AC-CI-02.2):** Gitleaks verwendet die eigenständige CLI ohne Organisationslizenz für die Action und prüft alle geladenen Git-Refs mit maskierter Ausgabe. Semgrep und Gitleaks verwenden unveränderliche Container-Digests. Der vorhandene Tag `@v1` nutzt bis zum gesondert freigegebenen Rollout den bisherigen Workflow.
 
 ## Installation und Verwendung
 
@@ -162,8 +162,8 @@ on:
 
 permissions:
   contents: read
-  # EN: Required by the current v1 Gitleaks action until the candidate is released.
-  # DE: Von der aktuellen v1-Gitleaks-Action bis zur Freigabe des Kandidaten benötigt.
+  # EN: Required by the previous Gitleaks action as long as @v1 remains on v1.2.0.
+  # DE: Von der bisherigen Gitleaks-Action benötigt, solange @v1 auf v1.2.0 bleibt.
   pull-requests: read
 
 jobs:
@@ -179,7 +179,7 @@ jobs:
 
 ## Versionierung und Aktualisierung
 
-Plugins rufen `@v1` auf. Bei abwärtskompatiblen Änderungen können Maintainer einen **neuen, unbenutzten** Versions-Tag anlegen (Beispiel unten) und nach Review sowie erfolgreichen Prüfungen den beweglichen Hauptversions-Tag aktualisieren. Bestehende versionsspezifische Tags nicht überschreiben. Die vorgeschlagene Version `v1.3.0` und die getrennte Freigabe des beweglichen Tags sind im [Freigabeplan](RELEASE.md) beschrieben.
+Plugins rufen `@v1` auf. Bei abwärtskompatiblen Änderungen können Maintainer einen **neuen, unbenutzten** Versions-Tag anlegen (Beispiel unten) und nach Review sowie erfolgreichen Prüfungen den beweglichen Hauptversions-Tag aktualisieren. Bestehende versionsspezifische Tags nicht überschreiben. Die versionsspezifische Freigabe `v1.3.0` und die getrennte Freigabe des beweglichen Tags sind im [Freigabeplan](RELEASE.md) beschrieben.
 
 1. Neuen, unbenutzten versionsspezifischen Tag auf den geprüften Commit setzen und veröffentlichen.
 2. Release-Notizen und alle Prüfergebnisse kontrollieren; vorherigen `v1`-Commit als Rückfallreferenz dokumentieren.
@@ -193,7 +193,7 @@ Die referenzierten GitHub Actions sind auf Commits mit Versionskommentaren festg
 
 Die Rechte (`permissions`) vergibt das aufrufende Repository; der wiederverwendbare Workflow kann seine Rechte gegenüber dem Aufrufer nicht erweitern. Nur das Release-Beispiel erfordert Schreibrechte auf Repository-Inhalte. Vor dem Anlegen eines Release-Tags die Trigger-Konfiguration prüfen.
 
-Die Sicherheitsprüfung benötigt bei `@v1` zusätzlich `pull-requests: read`; im Entwicklungskandidaten ist `contents: read` ausreichend. Scanner und Analysen verarbeiten den ausgecheckten Plugin-Quellcode auf GitHub Actions; Gitleaks läuft im Kandidaten ohne Netz und mit maskierter Ausgabe. Semgrep lädt die konfigurierten Regelsätze; keine Geheimnisse als Eingaben bereitstellen.
+Die Sicherheitsprüfung benötigt bei `@v1` zusätzlich `pull-requests: read`; in `v1.3.0` ist `contents: read` ausreichend. Scanner und Analysen verarbeiten den ausgecheckten Plugin-Quellcode auf GitHub Actions; Gitleaks läuft in `v1.3.0` ohne Netz und mit maskierter Ausgabe. Semgrep lädt die konfigurierten Regelsätze; keine Geheimnisse als Eingaben bereitstellen.
 
 ## Konfiguration
 
@@ -210,7 +210,7 @@ Die Sicherheitsprüfung benötigt bei `@v1` zusätzlich `pull-requests: read`; i
 | `install-note-de`, `install-note-en` | Nein | Leer | Zusatzzeile zur Installation je Sprache |
 | `php-version` | Nein | `8.2` | PHP-Version für `php -l` |
 
-**Entwicklungskandidat AC-CI-02.4:** Release-Tags müssen SemVer mit v-Präfix entsprechen, einschließlich optionaler Vorabversion und Build-Metadaten. Tag, Checkout, Plugin-Manifest und konfigurierte Versionsquellen müssen übereinstimmen. Plugin-Namen dürfen nicht mit einem Bindestrich beginnen. Eigene erweiterte README-Regulärausdrücke müssen `{version}` und geeignete Versionsgrenzen enthalten; die Voreinstellung weist längere Versionen zurück. Das ZIP wird mit `git archive` aus dem geprüften Commit gebaut, weist unsichere oder doppelte Einträge und symbolische Links zurück, verlangt das enthaltene Manifest und mindestens eine PHP-Datei außerhalb von vendor und prüft CRC, ausgelieferte PHP-Syntax und XML. Der Release-Schritt prüft Remote-Tag und SHA-256 erneut und nutzt `--verify-tag`; Tags werden nicht absichtlich erstellt und Releases nicht überschrieben. Build-Metadaten allein sind keine Vorabversion. Das bestehende `@v1` bleibt bis zur geprüften Freigabe unverändert.
+**Version v1.3.0 (AC-CI-02.4):** Release-Tags müssen SemVer mit v-Präfix entsprechen, einschließlich optionaler Vorabversion und Build-Metadaten. Tag, Checkout, Plugin-Manifest und konfigurierte Versionsquellen müssen übereinstimmen. Plugin-Namen dürfen nicht mit einem Bindestrich beginnen. Eigene erweiterte README-Regulärausdrücke müssen `{version}` und geeignete Versionsgrenzen enthalten; die Voreinstellung weist längere Versionen zurück. Das ZIP wird mit `git archive` aus dem geprüften Commit gebaut, weist unsichere oder doppelte Einträge und symbolische Links zurück, verlangt das enthaltene Manifest und mindestens eine PHP-Datei außerhalb von vendor und prüft CRC, ausgelieferte PHP-Syntax und XML. Der Release-Schritt prüft Remote-Tag und SHA-256 erneut und nutzt `--verify-tag`; Tags werden nicht absichtlich erstellt und Releases nicht überschrieben. Build-Metadaten allein sind keine Vorabversion. Das bestehende `@v1` bleibt bis zum gesondert freigegebenen Rollout unverändert.
 
 ### plugin-php-check.yml
 
@@ -228,7 +228,7 @@ Die Sicherheitsprüfung benötigt bei `@v1` zusätzlich `pull-requests: read`; i
 
 Globale Variablen wie `$gDb` sowie die Konstanten `TABLE_PREFIX`, `ADMIDIO_URL` und `ADMIDIO_PATH` setzt Admidio zur Laufzeit; sie werden nicht als fehlend gemeldet. PHPStan prüft `vendor/` und `libs/` nicht. Die PHPStan-Version ist im Workflow festgelegt und wird manuell aktualisiert.
 
-**Entwicklungskandidat AC-CI-02.3:** Fehlende englische Referenzdatei, fehlende Pflichtsprachen, ungültiges XML, fehlende/leere oder doppelte Schlüssel sowie Abweichungen zur englischen Referenz führen zum Fehlschlag. Nur wenn `required-languages` ausdrücklich leer ist und keine XML-Sprachdateien vorhanden sind, ist ein Hinweis ohne Sprachprüfung zulässig. Die PHP-Syntaxprüfung schlägt bei fehlenden PHP-Dateien, Fehlern bei der Dateisuche oder Syntaxfehlern fehl; Hinweise auf veraltete Schreibweisen bleiben Warnungen. Die Eingaben und Voreinstellungen sind unverändert. `@v1` bleibt bis zur Freigabe auf dem bisherigen Stand.
+**Version v1.3.0 (AC-CI-02.3):** Fehlende englische Referenzdatei, fehlende Pflichtsprachen, ungültiges XML, fehlende/leere oder doppelte Schlüssel sowie Abweichungen zur englischen Referenz führen zum Fehlschlag. Nur wenn `required-languages` ausdrücklich leer ist und keine XML-Sprachdateien vorhanden sind, ist ein Hinweis ohne Sprachprüfung zulässig. Die PHP-Syntaxprüfung schlägt bei fehlenden PHP-Dateien, Fehlern bei der Dateisuche oder Syntaxfehlern fehl; Hinweise auf veraltete Schreibweisen bleiben Warnungen. Die Eingaben und Voreinstellungen sind unverändert. `@v1` bleibt bis zum gesonderten Rollout auf dem bisherigen Stand.
 
 ### plugin-security-scan.yml
 
@@ -243,7 +243,7 @@ Globale Variablen wie `$gDb` sowie die Konstanten `TABLE_PREFIX`, `ADMIDIO_URL` 
 
 ## Sprachen
 
-Die Dokumentation wird auf [Englisch](README.md) und [Deutsch](README.de.md) inhaltlich gleichwertig gepflegt. Im Entwicklungskandidaten sind eigene Workflow-Titel, Beschreibungen, Prüfschritte und zusammenfassende Meldungen zweisprachig; technische IDs, Quellcode, Lizenztext und Ausgaben externer Werkzeuge bleiben im Original. `@v1` verwendet bis zur Freigabe die bisherigen Meldungen.
+Die Dokumentation wird auf [Englisch](README.md) und [Deutsch](README.de.md) inhaltlich gleichwertig gepflegt. In `v1.3.0` sind eigene Workflow-Titel, Beschreibungen, Prüfschritte und zusammenfassende Meldungen zweisprachig; technische IDs, Quellcode, Lizenztext und Ausgaben externer Werkzeuge bleiben im Original. `@v1` verwendet bis zum gesonderten Rollout die bisherigen Meldungen.
 
 ## Barrierefreiheit
 
@@ -255,11 +255,11 @@ Die Badge-Hintergründe mit weißem Text sind rechnerisch auf mindestens 4,5:1 g
 
 ### Semgrep blockierend schalten
 
-Standardmäßig meldet Semgrep Funde als Kommentare am Code und in einer Tabelle der Laufzusammenfassung, ohne den Lauf fehlschlagen zu lassen. Ein grüner Lauf bedeutet also nicht, dass keine Funde vorliegen. Im Entwicklungskandidaten führen Scanner-Abbrüche, Berichtsfehler, fehlende/ungültige Berichte und widersprüchliche Exitcodes auch im Hinweismodus immer zum Fehlschlag. Der vorhandene Tag `@v1` nutzt noch das bisherige Verhalten.
+Standardmäßig meldet Semgrep Funde als Kommentare am Code und in einer Tabelle der Laufzusammenfassung, ohne den Lauf fehlschlagen zu lassen. Ein grüner Lauf bedeutet also nicht, dass keine Funde vorliegen. In `v1.3.0` führen Scanner-Abbrüche, Berichtsfehler, fehlende/ungültige Berichte und widersprüchliche Exitcodes auch im Hinweismodus immer zum Fehlschlag. Der vorhandene Tag `@v1` nutzt noch das bisherige Verhalten.
 
 1. Alle Funde prüfen und echte Probleme beheben.
 2. Begründete Fehlalarme in der betroffenen Zeile mit `// nosemgrep: <Regel-ID>` und kurzer Begründung kennzeichnen. `semgrep-exclude-rules` nur für tatsächlich unzutreffende Regeln verwenden.
-3. Im aufrufenden Plugin-Workflow `semgrep-blocking: true` setzen, damit Funde den Lauf fehlschlagen lassen (Scanfehler sind im Entwicklungskandidaten unabhängig von dieser Einstellung blockierend).
+3. Im aufrufenden Plugin-Workflow `semgrep-blocking: true` setzen, damit Funde den Lauf fehlschlagen lassen (Scanfehler sind in `v1.3.0` unabhängig von dieser Einstellung blockierend).
 
 Composer Audit und Psalm laufen nur, wenn die erforderliche Konfiguration bzw. Lockdatei vorhanden ist. Keine Geheimnisse in Workflow-YAML oder öffentliche Issues einfügen. Sensible Schwachstellen vertraulich an die Maintainer melden, sofern aktiviert über GitHubs private Schwachstellenmeldung.
 
