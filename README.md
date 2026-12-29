@@ -1,18 +1,59 @@
-# Gemeinsame GitHub-Workflows für Admidio-Plugins
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Admidio-Community/admidio-plugin-workflows/main/docs/images/banner-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Admidio-Community/admidio-plugin-workflows/main/docs/images/banner-light.webp">
+  <img src="https://raw.githubusercontent.com/Admidio-Community/admidio-plugin-workflows/main/docs/images/banner-light.webp" alt="Admidio Plugin Workflows – automated testing, code quality, security and releases" width="100%">
+</picture>
 
-Wiederverwendbare Workflows (`workflow_call`) für Admidio-6-Plugins. Release-Bau, PHP-Prüfung, Code-Prüfung und Sicherheits-Scan stehen nur noch hier, jedes Plugin ruft sie mit einer kurzen Datei auf.
+# Admidio Plugin Workflows
 
-| Workflow | Zweck |
+**English** · [Deutsch](README.de.md)
+
+[![Admidio 6](https://img.shields.io/badge/Admidio-6-237887?style=flat-square&labelColor=555555)](https://www.admidio.org/)
+[![PHP syntax checks 8.2–8.6](https://img.shields.io/badge/PHP%20syntax-8.2%E2%80%938.6-61659A?style=flat-square&labelColor=555555)](#requirements)
+[![License GPL-2.0](https://img.shields.io/badge/License-GPL--2.0-20753A?style=flat-square&labelColor=555555)](LICENSE)
+[![Workflow API v1](https://img.shields.io/badge/Workflow%20API-v1-237887?style=flat-square&labelColor=555555)](#updating-and-versioning)
+[![Workflow lint status](https://github.com/Admidio-Community/admidio-plugin-workflows/actions/workflows/actionlint.yml/badge.svg?branch=main&event=push)](https://github.com/Admidio-Community/admidio-plugin-workflows/actions/workflows/actionlint.yml)
+
+Reusable GitHub Actions workflows (`workflow_call`) for Admidio 6 plugins. Maintain release packaging, PHP syntax checks, code analysis and security scans centrally. Each plugin calls the required workflows using short YAML files.
+
+Part of the independent [Admidio Community](https://github.com/Admidio-Community). Not an official Admidio core component.
+
+## Project status
+
+| Item | Details |
 |---|---|
-| [`plugin-release.yml`](.github/workflows/plugin-release.yml) | Prüft Tag, `plugin.json`, optional eine PHP-Konstante, README und CHANGELOG auf dieselbe Version, prüft PHP-Syntax und Sprachdateien, baut `<plugin>-X.Y.Z.zip` mit `git archive` und legt das GitHub-Release an. Die SHA-256-Prüfsumme des ZIPs steht im Release-Text und in der Zusammenfassung des Laufs. Versionen mit Bindestrich (`4.0.0-beta.1`) werden Vorabversion. |
-| [`plugin-php-check.yml`](.github/workflows/plugin-php-check.yml) | Prüft bei jedem Push die PHP-Syntax mit PHP 8.2 bis 8.6. Veraltete Schreibweisen erscheinen als Warnung. |
-| [`plugin-code-check.yml`](.github/workflows/plugin-code-check.yml) | Prüft, ob die Sprachdateien vollständig sind, und mit PHPStan, ob aufgerufene Klassen, Funktionen und Methoden im Admidio-Core existieren. |
-| [`plugin-security-scan.yml`](.github/workflows/plugin-security-scan.yml) | Gitleaks, Semgrep (ohne Account), Composer Audit (wenn `composer.lock` da ist) und Psalm Taint-Analyse (wenn `psalm.xml` da ist). |
-| [`actionlint.yml`](.github/workflows/actionlint.yml) | Prüft die Workflows dieses Repos selbst. |
+| Project ID | `admidio-plugin-workflows` |
+| Type | Reusable workflows; no installable Admidio plugin |
+| Versioned reference | `@v1` |
+| Documented version tag | [v1.2.0](https://github.com/Admidio-Community/admidio-plugin-workflows/releases/tag/v1.2.0) |
+| Scope | Admidio 6 plugin automation |
+| CI | [Workflow lint runs](https://github.com/Admidio-Community/admidio-plugin-workflows/actions/workflows/actionlint.yml) |
 
-## Einbinden
+The lint badge reports validation of the workflow repository itself; it does not certify individual plugins, security, database compatibility or production readiness. Each calling repository has its own check results.
 
-Vorlagen zum Kopieren liegen in [`beispiele/`](beispiele/). Für ein Plugin reichen vier Dateien in `.github/workflows/`:
+## Features
+
+| Workflow | Purpose |
+|---|---|
+| [plugin-release.yml](.github/workflows/plugin-release.yml) | Checks tag, `plugin.json`, optional PHP version constant, README and CHANGELOG for matching versions; checks PHP syntax and language files; builds `<plugin>-X.Y.Z.zip` using `git archive` and creates a GitHub release. The ZIP SHA-256 checksum appears in the release notes and run summary. Versions containing a hyphen, such as `4.0.0-beta.1`, are prereleases. |
+| [plugin-php-check.yml](.github/workflows/plugin-php-check.yml) | PHP syntax check on push, with a PHP 8.2–8.6 default matrix. Deprecated syntax is reported as a warning. |
+| [plugin-code-check.yml](.github/workflows/plugin-code-check.yml) | Checks language-file completeness and uses PHPStan to check referenced classes, functions and methods against Admidio core. |
+| [plugin-security-scan.yml](.github/workflows/plugin-security-scan.yml) | Gitleaks, Semgrep (without an account), Composer Audit (if `composer.lock` exists) and Psalm taint analysis (if the configured Psalm file exists). |
+| [actionlint.yml](.github/workflows/actionlint.yml) | Validates this repository's own workflow definitions. |
+
+## Requirements
+
+- GitHub Actions and permission to use public reusable workflows in the calling repository.
+- Admidio 6 plugin project; PHP syntax checks use the configured PHP version matrix. This does not imply runtime compatibility.
+- The central workflow repository is public so that public and private calling repositories can access it, subject to their Actions policy. Private reusable workflow access is restricted by GitHub settings and cannot serve public callers.
+- To exclude `.github/` and `docs/` from plugin ZIP files, configure `.gitattributes` with `export-ignore`. The release workflow warns if the file is absent.
+- Gitleaks licensing differs for personal and organization repositories; organization callers may require a `GITLEAKS_LICENSE` secret. The current reusable workflow does not forward that secret; validate organization use before relying on Gitleaks there.
+
+## Installation and usage
+
+No installation inside Admidio is required. Copy the relevant caller templates from [beispiele/](beispiele/) to your plugin repository's `.github/workflows/`, then adapt the project-specific inputs. The examples below use an illustrative plugin ID and version constant; replace them with the actual values.
+
+### Release
 
 ```yaml
 # .github/workflows/release.yml
@@ -26,10 +67,12 @@ jobs:
   release:
     uses: Admidio-Community/admidio-plugin-workflows/.github/workflows/plugin-release.yml@v1
     with:
-      plugin-name: cashbook
-      release-title: 'Kassenbuch für Admidio (cashbook)'
-      version-constant: 'src/lib.php:CB_VERSION'
+      plugin-name: exampleplugin
+      release-title: 'Example plugin for Admidio'
+      version-constant: 'src/lib.php:EXAMPLE_VERSION'
 ```
+
+### PHP check
 
 ```yaml
 # .github/workflows/php-check.yml
@@ -43,6 +86,8 @@ jobs:
   php-check:
     uses: Admidio-Community/admidio-plugin-workflows/.github/workflows/plugin-php-check.yml@v1
 ```
+
+### Code check
 
 ```yaml
 # .github/workflows/code-check.yml
@@ -58,6 +103,8 @@ jobs:
   code-check:
     uses: Admidio-Community/admidio-plugin-workflows/.github/workflows/plugin-code-check.yml@v1
 ```
+
+### Security scan
 
 ```yaml
 # .github/workflows/security-scan.yml
@@ -77,77 +124,94 @@ jobs:
     uses: Admidio-Community/admidio-plugin-workflows/.github/workflows/plugin-security-scan.yml@v1
 ```
 
-Die Rechte (`permissions`) muss das aufrufende Repo vergeben. Ein aufgerufener Workflow kann nie mehr Rechte bekommen als der Aufrufer.
+The calling repository grants the workflow's `permissions`; a reusable workflow cannot elevate them above the caller's permissions. Only the release example requires repository content write permission. Confirm the trigger configuration before creating a release tag.
 
-## Eingaben
+## Configuration
 
 ### plugin-release.yml
 
-| Eingabe | Pflicht | Standard | Bedeutung |
+| Input | Required | Default | Description |
 |---|---|---|---|
-| `plugin-name` | ja | | Ordner- und Dateiname im ZIP, nur `a-z 0-9 _ -` |
-| `release-title` | ja | | Titel des Releases, die Version wird angehängt |
-| `version-constant` | nein | leer | `Datei:KONSTANTE`, z. B. `src/lib.php:CB_VERSION` |
-| `readme-files` | nein | `README.md README.de.md` | README-Dateien, die die Version nennen müssen. Leer = keine Prüfung. |
-| `readme-pattern` | nein | `Version {version}` | Erweiterter regulärer Ausdruck, `{version}` wird ersetzt. Kassenbuch: `^\*\*Version {version}\*\*` |
-| `changelog-file` | nein | `CHANGELOG.md` | Abschnitt `## X.Y.Z` wird Release-Text. Leer = GitHub erzeugt den Text aus den Commits. |
-| `install-note-de`, `install-note-en` | nein | leer | Zusatzzeile unter der Installationsanleitung |
-| `php-version` | nein | `8.2` | PHP für `php -l` |
+| `plugin-name` | Yes | — | ZIP folder and file name, only `a-z 0-9 _ -` |
+| `release-title` | Yes | — | Release title; the version is appended |
+| `version-constant` | No | Empty | `file:CONSTANT`, e.g. `src/lib.php:EXAMPLE_VERSION` |
+| `readme-files` | No | `README.md README.de.md` | README files required to contain the version. Empty disables this check. |
+| `readme-pattern` | No | `Version {version}` | Extended regular expression; `{version}` is replaced. Example: `^\*\*Version {version}\*\*` |
+| `changelog-file` | No | `CHANGELOG.md` | Section `## X.Y.Z` becomes release notes. Empty uses GitHub's generated notes. |
+| `install-note-de`, `install-note-en` | No | Empty | Additional installation note for each language |
+| `php-version` | No | `8.2` | PHP version for `php -l` |
 
 ### plugin-php-check.yml
 
-| Eingabe | Standard | Bedeutung |
+| Input | Default | Description |
 |---|---|---|
-| `php-versions` | `["8.2", "8.3", "8.4", "8.5", "8.6"]` | PHP-Versionen als JSON-Liste. Jede Version ist ein eigener Job und zählt in privaten Repos einzeln auf die Actions-Minuten. |
+| `php-versions` | `["8.2", "8.3", "8.4", "8.5", "8.6"]` | JSON array of PHP versions. Each matrix version runs as a separate job and counts toward private-repository Actions usage. |
 
 ### plugin-code-check.yml
 
-| Eingabe | Standard | Bedeutung |
+| Input | Default | Description |
 |---|---|---|
-| `admidio-ref` | `master` | Branch, Tag oder Commit von `Admidio/admidio`, gegen den geprüft wird. Mit `master` fallen Änderungen im Core früh auf. |
-| `phpstan-level` | `2` | PHPStan-Stufe. Ab 2 werden auch Methoden von Admidio-Objekten geprüft. |
-| `required-languages` | `de de-DE` | Sprachen, die alle Texte aus `languages/en.xml` enthalten müssen |
+| `admidio-ref` | `master` | Branch, tag or commit of `Admidio/admidio`. The master branch helps identify core changes early. |
+| `phpstan-level` | `2` | PHPStan level. Level 2 also checks methods of Admidio objects. |
+| `required-languages` | `de de-DE` | Languages required to contain all strings from `languages/en.xml` |
 
-Globale Variablen wie `$gDb` und die Konstanten `TABLE_PREFIX`, `ADMIDIO_URL` und `ADMIDIO_PATH` setzt Admidio erst zur Laufzeit, sie werden nicht gemeldet. Die Ordner `vendor/` und `libs/` prüft PHPStan nicht. Die PHPStan-Version steht fest im Workflow und wird von Hand angehoben.
+Admidio sets globals such as `$gDb` and constants `TABLE_PREFIX`, `ADMIDIO_URL` and `ADMIDIO_PATH` at runtime; they are not reported as missing. PHPStan excludes `vendor/` and `libs/`. Its version is fixed in the workflow and updated manually.
 
 ### plugin-security-scan.yml
 
-| Eingabe | Standard | Bedeutung |
+| Input | Default | Description |
 |---|---|---|
-| `php-version` | `8.2` | PHP für Composer und Psalm |
-| `semgrep-configs` | `p/security-audit p/owasp-top-ten p/php p/secrets` | Semgrep-Regelsätze |
-| `semgrep-blocking` | `false` | `true` = Semgrep-Funde lassen den Lauf scheitern |
-| `semgrep-exclude-rules` | leer | Volle IDs von Semgrep-Regeln, die ausgelassen werden, durch Leerzeichen getrennt |
-| `gitleaks` | `true` | `false` = Gitleaks auslassen |
-| `psalm-config` | `psalm.xml` | Fehlt die Datei, wird Psalm übersprungen |
+| `php-version` | `8.2` | PHP version for Composer and Psalm |
+| `semgrep-configs` | `p/security-audit p/owasp-top-ten p/php p/secrets` | Semgrep rulesets |
+| `semgrep-blocking` | `false` | `true` makes Semgrep findings fail the run |
+| `semgrep-exclude-rules` | Empty | Space-separated full IDs of Semgrep rules to exclude |
+| `gitleaks` | `true` | `false` skips Gitleaks |
+| `psalm-config` | `psalm.xml` | Psalm is skipped when the configuration file is absent |
 
-### Semgrep blockierend schalten
+## Updating and versioning
 
-Ohne `semgrep-blocking` zeigt der Scan Funde als Warnung am Code und als Tabelle in der Zusammenfassung des Laufs, bleibt aber grün. So wird er blockierend:
-
-1. Alle Funde durchsehen und echte Fehler beheben.
-2. Fehlalarme in der gemeldeten Zeile mit `// nosemgrep: <Regel-ID>` und einer kurzen Begründung kennzeichnen. Passt eine Regel grundsätzlich nicht zum Plugin, sie über `semgrep-exclude-rules` auslassen.
-3. Im Plugin `semgrep-blocking: true` setzen.
-
-## Versionen
-
-Plugins rufen den Tag `@v1` auf. Verträgliche Änderungen: neuen Tag `v1.x.y` setzen und `v1` nachziehen:
+Plugins call `@v1`. For backward-compatible changes, maintainers can create a **new, unused** version tag (example below), then update the moving major-version tag after review and successful checks. Do not overwrite an existing version-specific tag.
 
 ```bash
-git tag v1.1.0 && git tag -f v1 v1.1.0
-git push origin v1.1.0 && git push -f origin v1
+# Example only: choose a new, unused version number before running.
+git tag v1.x.y
+git tag -f v1 v1.x.y
+git push origin v1.x.y
+git push --force origin v1
 ```
 
-Unverträgliche Änderungen (Eingabe umbenannt oder entfernt) bekommen `v2`, die Plugins stellen dann einzeln um.
+Breaking changes, such as removed or renamed inputs, receive a new major reference (`v2`); plugins migrate individually. For stricter supply-chain control, pin a reviewed workflow to a full commit SHA rather than a moving tag.
 
-Die verwendeten Actions sind auf feste Commits gesetzt, die Version steht als Kommentar dahinter. Dependabot schlägt Updates wöchentlich als Pull Request vor. Bei den Plugins kommen sie erst an, wenn `v1` nachgezogen ist.
+Referenced GitHub Actions are pinned to commits with version comments. Dependabot proposes updates weekly. Plugins following `@v1` receive these changes only when that reference is advanced.
 
-## Voraussetzungen
+## Security
 
-- Das Repo muss **öffentlich** sein. Öffentliche Plugin-Repos und Forks können keine Workflows aus einem privaten Repo aufrufen. Wer es privat halten will, muss unter *Settings → Actions → General → Access* den Zugriff für eigene Repos freigeben, und das gilt dann nur für private Plugin-Repos desselben Kontos.
-- Damit `.github/` und `docs/` nicht im Plugin-ZIP landen, braucht jedes Plugin eine `.gitattributes` mit `export-ignore` (siehe Kassenbuch). Fehlt sie, warnt der Release-Workflow.
-- Gitleaks ist für persönliche Konten kostenlos. Für Repos einer Organisation braucht es einen `GITLEAKS_LICENSE`-Secret.
+### Make Semgrep blocking
 
-## Lizenz
+By default, Semgrep reports findings as code annotations and a run-summary table without failing the run. A green run therefore does not mean there were no findings; the scan can also warn about execution errors.
 
-GPL-2.0, wie Admidio.
+1. Review all findings and fix actual problems.
+2. Mark justified false positives in the affected line with `// nosemgrep: <rule-ID>` and a brief explanation. Use `semgrep-exclude-rules` only for rules that are genuinely inapplicable.
+3. Set `semgrep-blocking: true` in the calling plugin's workflow to fail on findings or scan errors.
+
+Composer Audit and Psalm run only when their required configuration or lockfile exists. Never paste secrets into workflow YAML or public issues. Report sensitive vulnerabilities privately to the maintainers, using GitHub private vulnerability reporting if enabled.
+
+## Languages and accessibility
+
+Documentation is maintained in [English](README.md) and [German](README.de.md) with equivalent content. Workflow inputs and identifiers remain stable technical names. Existing run messages may still be German; translating workflow output is a separate engineering task.
+
+Both banner themes contain equivalent bilingual text, with meaningful alternative text. Key information is also provided as text, and status is not conveyed by colour alone. The native GitHub Actions badge is an approved design exception. Accessibility of workflow UI or logs is not independently certified.
+
+## For developers
+
+[Workflow definitions](.github/workflows/) · [Caller examples](beispiele/) · [CI results](https://github.com/Admidio-Community/admidio-plugin-workflows/actions)
+
+The existing workflows validate syntax, code, packaging and selected security properties. PHPUnit, database integration tests and automated UI accessibility tests are not currently provided by this workflow suite. Add them as separately reviewed capabilities rather than interpreting a green lint or security check as proof of runtime quality.
+
+## Contributing
+
+Open an [issue](https://github.com/Admidio-Community/admidio-plugin-workflows/issues) for a bug or proposal, or submit a [pull request](https://github.com/Admidio-Community/admidio-plugin-workflows/pulls). Keep both documentation languages aligned, preserve backward compatibility, and include appropriate validation results. Do not disclose sensitive findings in public issues.
+
+## License
+
+GNU General Public License, version 2. See [LICENSE](LICENSE).
