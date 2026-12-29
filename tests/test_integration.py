@@ -21,8 +21,16 @@ VER = "1.2.3-beta.1+fixture-1"
 def step(workflow, title):
     source = (ROOT / ".github/workflows" / workflow).read_text(encoding="utf-8")
     blocks = re.findall(r"^      - name: ([^\n]+)\n(.*?)(?=^      - name: |\Z)", source, re.M | re.S)
-    matches = [textwrap.dedent(body.split("        run: |\n", 1)[1])
-               for name, body in blocks if name.split(" / ")[0] == title and "        run: |\n" in body]
+    matches = []
+    for name, body in blocks:
+        if name.split(" / ")[0] != title:
+            continue
+        if "        run: |\n" in body:
+            matches.append(textwrap.dedent(body.split("        run: |\n", 1)[1]))
+        else:
+            inline = re.search(r"^        run: ([^\n]+)$", body, re.M)
+            if inline:
+                matches.append(inline[1])
     if len(matches) != 1:
         raise AssertionError(f"Missing/ambiguous production step / Fehlender/mehrdeutiger Prüfschritt: {title}")
     return matches[0]
@@ -173,6 +181,35 @@ def package(base):
         print("PASS / BESTANDEN: verified local package / geprüftes lokales Paket; no publication / keine Veröffentlichung")
 
 
+def dependencies(base):
+    f = Fixture(base, "dependencies")
+    # EN: Public inert interface package, not private plugin dependencies.
+    # DE: Öffentliches Schnittstellenpaket, keine privaten Plugin-Abhängigkeiten.
+    f.write("composer.json", json.dumps({
+        "name": "fixture/integration", "require": {"psr/log": "3.0.2"}
+    }))
+    result = run(["composer", "update", "--no-plugins", "--no-scripts", "--no-interaction",
+                  "--no-audit", "--prefer-dist"], f.repo, f.env)
+    check(result.returncode == 0, "Composer fixture setup failed / Composer-Testaufbau fehlgeschlagen: "+result.stderr)
+    lock = json.loads((f.repo / "composer.lock").read_text())
+    check(any(p["name"] == "psr/log" and p["version"] == "3.0.2" for p in lock["packages"]),
+          "Expected locked package missing / Erwartetes Lock-Paket fehlt")
+    f.execute("plugin-security-scan.yml", "Composer audit")
+    f.write("src/Probe.php", '<?php function fixtureText(): string { return "fixture"; }')
+    f.write("psalm.xml", """<?xml version="1.0"?>
+<psalm errorLevel="1" resolveFromConfigFile="true"
+       xmlns="https://getpsalm.org/schema/config">
+  <projectFiles><directory name="src"/></projectFiles>
+</psalm>
+""")
+    f.env["PSALM_CONFIG"] = "psalm.xml"
+    f.execute("plugin-security-scan.yml", "Psalm taint analysis")
+    # EN: Inert synthetic source-to-output flow; never served or executed.
+    # DE: Inerter synthetischer Datenfluss; wird nie ausgeliefert oder ausgeführt.
+    f.write("src/Probe.php", '<?php echo (string) $_GET["fixture"];')
+    f.execute("plugin-security-scan.yml", "Psalm taint analysis", expected=2, contains="TaintedHtml")
+
+
 def scanners(base):
     f = Fixture(base, "scanners")
     f.commit_tag()
@@ -188,7 +225,7 @@ def scanners(base):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["syntax", "core", "package", "scanners"])
+    parser.add_argument("mode", choices=["syntax", "core", "package", "scanners", "dependencies"])
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="admidio-integration-") as directory:
         globals()[args.mode](Path(directory))
