@@ -1,6 +1,6 @@
 # Sprachdateien und Aufrufe des Admidio-Core prüfen: bei jedem Push und einmal pro Woche.
 # Der Wochenlauf meldet, wenn eine Änderung im Core das Plugin betrifft.
-# Die eigentlichen Schritte stehen zentral in Fritze1974/admidio-plugin-workflows.
+# Die eigentlichen Schritte stehen zentral in Admidio-Community/admidio-plugin-workflows.
 name: Code-Check
 
 on:
@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   code-check:
-    uses: Fritze1974/admidio-plugin-workflows/.github/workflows/plugin-code-check.yml@v1
+    uses: Admidio-Community/admidio-plugin-workflows/.github/workflows/plugin-code-check.yml@v1
     # optional:
     # with:
     #   admidio-ref: 'master'            # oder ein Tag bzw. Commit
