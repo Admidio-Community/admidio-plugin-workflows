@@ -29,17 +29,27 @@ Part of the independent [Admidio Community](https://github.com/Admidio-Community
 | Scope | Admidio 6 plugin automation |
 | CI | [Workflow lint runs](https://github.com/Admidio-Community/admidio-plugin-workflows/actions/workflows/actionlint.yml) |
 
-The lint badge reports validation of the workflow repository itself; it does not certify individual plugins, security, database compatibility or production readiness. Each calling repository has its own check results.
+The lint badge reports validation of the workflow repository itself (the development candidate also runs documentation checks in the same CI); it does not certify individual plugins, security, database compatibility or production readiness. Each calling repository has its own check results.
+
+**Release status:** `@v1` is the previously published interface. The AC-CI-02 development branch is a review candidate, not approved for production use. Real plugin integration and final approval are pending.
+
+## Contents
+
+[Features](#features) · [Limitations](#limitations) · [Requirements](#requirements) · [Installation and usage](#installation-and-usage) · [Updating and versioning](#updating-and-versioning) · [Permissions](#permissions) · [Configuration](#configuration) · [Languages](#languages) · [Accessibility](#accessibility) · [Security](#security) · [For developers](#for-developers) · [Contributing](#contributing) · [License](#license)
 
 ## Features
 
 | Workflow | Purpose |
 |---|---|
-| [plugin-release.yml](.github/workflows/plugin-release.yml) | Checks tag, `plugin.json`, optional PHP version constant, README and CHANGELOG for matching versions; checks PHP syntax and language files; builds `<plugin>-X.Y.Z.zip` using `git archive` and creates a GitHub release. The ZIP SHA-256 checksum appears in the release notes and run summary. Versions containing a hyphen, such as `4.0.0-beta.1`, are prereleases. |
+| [plugin-release.yml](.github/workflows/plugin-release.yml) | Checks tag, `plugin.json`, optional PHP version constant, README and CHANGELOG for matching versions; checks PHP syntax and language files; builds `<plugin>-X.Y.Z.zip` using `git archive` and creates a GitHub release. The ZIP SHA-256 checksum appears in the release notes and run summary. Prereleases such as `4.0.0-beta.1` are published as prereleases. |
 | [plugin-php-check.yml](.github/workflows/plugin-php-check.yml) | PHP syntax check on push, with a PHP 8.2–8.6 default matrix. Deprecated syntax is reported as a warning. |
 | [plugin-code-check.yml](.github/workflows/plugin-code-check.yml) | Checks language-file completeness and uses PHPStan to check referenced classes, functions and methods against Admidio core. |
 | [plugin-security-scan.yml](.github/workflows/plugin-security-scan.yml) | Gitleaks, Semgrep (without an account), Composer Audit (if `composer.lock` exists) and Psalm taint analysis (if the configured Psalm file exists). |
 | [actionlint.yml](.github/workflows/actionlint.yml) | Validates this repository's own workflow definitions. |
+
+## Limitations
+
+The workflow suite is not an installable Admidio plugin and stores no application data of its own. PHP versions in the syntax matrix do not establish runtime or database compatibility. PHPUnit, database integration and automated UI accessibility are not included. Full plugin integration of the development candidate has not yet been demonstrated.
 
 ## Requirements
 
@@ -56,59 +66,92 @@ No installation inside Admidio is required. Copy the relevant caller templates f
 ### Release
 
 ```yaml
-# .github/workflows/release.yml
-name: Release
+# EN: Build a release when a SemVer tag such as v1.0.0 is pushed.
+# DE: Release bauen, sobald ein SemVer-Tag wie v1.0.0 gepusht wird.
+# EN: The central workflow validates versions and packages the plugin.
+# DE: Der zentrale Workflow prüft Versionen und paketiert das Plugin.
+name: Plugin release / Plugin-Release
+
 on:
   push:
-    tags: [ 'v*.*.*' ]
+    tags:
+      - 'v*.*.*'
+
 permissions:
   contents: write
+
 jobs:
   release:
     uses: Admidio-Community/admidio-plugin-workflows/.github/workflows/plugin-release.yml@v1
     with:
-      plugin-name: exampleplugin
-      release-title: 'Example plugin for Admidio'
-      version-constant: 'src/lib.php:EXAMPLE_VERSION'
+      plugin-name: meinplugin
+      release-title: 'Mein Plugin / My plugin for Admidio'
+      # Optional / Optional:
+      # version-constant: 'src/lib.php:MP_VERSION'
+      # readme-files: 'README.md README.de.md'
+      # readme-pattern: 'Version {version}'
+      # changelog-file: 'CHANGELOG.md'
+      # install-note-de: 'Vor einem Update eine Datensicherung anlegen.'
+      # install-note-en: 'Create a backup before updating.'
 ```
 
 ### PHP check
 
 ```yaml
-# .github/workflows/php-check.yml
-name: PHP-Check
+# EN: PHP syntax matrix on each push.
+# DE: PHP-Syntaxmatrix bei jedem Push.
+name: PHP check / PHP-Prüfung
+
 on:
   push:
     branches: [ '**' ]
+  # EN: Enable if accepting pull requests. / DE: Bei Pull Requests aktivieren.
+  # pull_request:
+
 permissions:
   contents: read
+
 jobs:
   php-check:
     uses: Admidio-Community/admidio-plugin-workflows/.github/workflows/plugin-php-check.yml@v1
+    # EN: Optional, smaller matrix. / DE: Optional, kleinere Matrix.
+    # with:
+    #   php-versions: '["8.2", "8.6"]'
 ```
 
 ### Code check
 
 ```yaml
-# .github/workflows/code-check.yml
-name: Code-Check
+# EN: Language files and Admidio core references, on push and weekly.
+# DE: Sprachdateien und Admidio-Core-Aufrufe bei Push und wöchentlich.
+name: Code check / Code-Prüfung
+
 on:
   push:
     branches: [ '**' ]
   schedule:
     - cron: '0 4 * * 1'
+
 permissions:
   contents: read
+
 jobs:
   code-check:
     uses: Admidio-Community/admidio-plugin-workflows/.github/workflows/plugin-code-check.yml@v1
+    # EN / DE: Optional:
+    # with:
+    #   admidio-ref: 'master'            # or a tag/commit / oder Tag/Commit
+    #   phpstan-level: '2'
+    #   required-languages: 'de de-DE'
 ```
 
 ### Security scan
 
 ```yaml
-# .github/workflows/security-scan.yml
-name: Admidio Plugin Security Scan
+# EN: Security scan on push, pull request and weekly schedule.
+# DE: Sicherheits-Scan bei Push, Pull Request und wöchentlich.
+name: Security scan / Sicherheits-Scan
+
 on:
   push:
     branches: [ main, master ]
@@ -116,15 +159,41 @@ on:
     branches: [ main, master ]
   schedule:
     - cron: '0 3 * * 1'
+
 permissions:
   contents: read
+  # EN: Required by the current v1 Gitleaks action until the candidate is released.
+  # DE: Von der aktuellen v1-Gitleaks-Action bis zur Freigabe des Kandidaten benötigt.
   pull-requests: read
+
 jobs:
   security-scan:
     uses: Admidio-Community/admidio-plugin-workflows/.github/workflows/plugin-security-scan.yml@v1
+    # EN / DE: Optional:
+    # with:
+    #   php-version: '8.2'
+    #   semgrep-blocking: true  # EN: Review findings first. / DE: Erst Funde sichten.
+    #   semgrep-exclude-rules: 'javascript.browser.security.raw-html-concat.raw-html-concat'
+    #   psalm-config: 'psalm.xml'
 ```
 
+## Updating and versioning
+
+Plugins call `@v1`. For backward-compatible changes, maintainers can create a **new, unused** version tag (example below), then update the moving major-version tag after review and successful checks. Do not overwrite an existing version-specific tag.
+
+1. Create and publish a new, unused version-specific tag on the reviewed commit.
+2. Check release notes and all test results; record the previous `v1` commit as a rollback reference.
+3. Advance the moving `v1` tag only after joint approval. If a regression arises, callers can temporarily reference a previously reviewed immutable tag or commit.
+
+Breaking changes, such as removed or renamed inputs, receive a new major reference (`v2`); plugins migrate individually. For stricter supply-chain control, pin a reviewed workflow to a full commit SHA rather than a moving tag.
+
+Referenced GitHub Actions are pinned to commits with version comments. Dependabot proposes updates weekly. Plugins following `@v1` receive these changes only when that reference is advanced.
+
+## Permissions
+
 The calling repository grants the workflow's `permissions`; a reusable workflow cannot elevate them above the caller's permissions. Only the release example requires repository content write permission. Confirm the trigger configuration before creating a release tag.
+
+The `@v1` security scan also requires `pull-requests: read`; the development candidate needs only `contents: read`. Scanners and analysis tools process checked-out plugin source on GitHub Actions; candidate Gitleaks runs offline with redacted output. Semgrep fetches configured rulesets; do not supply secrets as workflow inputs.
 
 ## Configuration
 
@@ -172,21 +241,15 @@ Admidio sets globals such as `$gDb` and constants `TABLE_PREFIX`, `ADMIDIO_URL` 
 | `gitleaks` | `true` | `false` skips Gitleaks |
 | `psalm-config` | `psalm.xml` | Psalm is skipped when the configuration file is absent |
 
-## Updating and versioning
+## Languages
 
-Plugins call `@v1`. For backward-compatible changes, maintainers can create a **new, unused** version tag (example below), then update the moving major-version tag after review and successful checks. Do not overwrite an existing version-specific tag.
+Documentation is maintained in [English](README.md) and [German](README.de.md) with equivalent content. Candidate workflow titles, descriptions, check steps and summary messages authored here are bilingual; technical IDs, source code, license text and third-party tool output remain in their original form. `@v1` retains its existing messages until release.
 
-```bash
-# Example only: choose a new, unused version number before running.
-git tag v1.x.y
-git tag -f v1 v1.x.y
-git push origin v1.x.y
-git push --force origin v1
-```
+## Accessibility
 
-Breaking changes, such as removed or renamed inputs, receive a new major reference (`v2`); plugins migrate individually. For stricter supply-chain control, pin a reviewed workflow to a full commit SHA rather than a moving tag.
+Both banner themes contain equivalent bilingual text, with meaningful alternative text. Key information is also provided as text, and status is not conveyed by colour alone. The native GitHub Actions badge is an approved design exception. Accessibility of workflow UI or logs is not independently certified.
 
-Referenced GitHub Actions are pinned to commits with version comments. Dependabot proposes updates weekly. Plugins following `@v1` receive these changes only when that reference is advanced.
+Badge backgrounds with white text meet a calculated minimum of 4.5:1. Automated structure and colour checks do not replace manual evaluation of GitHub rendering, zoom or assistive technology. See [quality criteria](docs/QUALITY.md).
 
 ## Security
 
@@ -200,17 +263,15 @@ By default, Semgrep reports findings as code annotations and a run-summary table
 
 Composer Audit and Psalm run only when their required configuration or lockfile exists. Never paste secrets into workflow YAML or public issues. Report sensitive vulnerabilities privately to the maintainers, using GitHub private vulnerability reporting if enabled.
 
-## Languages and accessibility
-
-Documentation is maintained in [English](README.md) and [German](README.de.md) with equivalent content. Workflow inputs and identifiers remain stable technical names. Existing run messages may still be German; translating workflow output is a separate engineering task.
-
-Both banner themes contain equivalent bilingual text, with meaningful alternative text. Key information is also provided as text, and status is not conveyed by colour alone. The native GitHub Actions badge is an approved design exception. Accessibility of workflow UI or logs is not independently certified.
+Confidential reporting: [security policy](SECURITY.md).
 
 ## For developers
 
 [Workflow definitions](.github/workflows/) · [Caller examples](beispiele/) · [CI results](https://github.com/Admidio-Community/admidio-plugin-workflows/actions)
 
 The existing workflows validate syntax, code, packaging and selected security properties. PHPUnit, database integration tests and automated UI accessibility tests are not currently provided by this workflow suite. Add them as separately reviewed capabilities rather than interpreting a green lint or security check as proof of runtime quality.
+
+Regression tests: [security](tests/test_security_scan.py), [quality](tests/test_quality_checks.py), [release](tests/test_release.py) and [documentation](tests/test_documentation.py). Run with Python 3 locally; install PHP 8.2 for real PHP fixtures. CI runs the tests on GitHub. See [quality criteria](docs/QUALITY.md).
 
 ## Contributing
 
