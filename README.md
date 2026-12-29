@@ -141,6 +141,8 @@ The calling repository grants the workflow's `permissions`; a reusable workflow 
 | `install-note-de`, `install-note-en` | No | Empty | Additional installation note for each language |
 | `php-version` | No | `8.2` | PHP version for `php -l` |
 
+**Development candidate AC-CI-02.4:** Release tags must be v-prefixed SemVer, including optional prerelease and build metadata. The tag, checkout, plugin manifest and configured version sources must agree. Plugin names must not start with a hyphen. Custom README extended regular expressions must contain `{version}` and specify appropriate version boundaries; the default rejects longer versions. The ZIP is built from the validated commit with `git archive`, rejects unsafe or duplicate entries and symlinks, requires the packaged manifest and at least one non-vendor PHP file, and checks CRC, packaged PHP syntax and XML. The release step checks the remote tag and SHA-256 again and uses `--verify-tag`; it does not intentionally create tags or overwrite releases. Build metadata alone is not a prerelease. The existing `@v1` behavior remains unchanged until review and release.
+
 ### plugin-php-check.yml
 
 | Input | Default | Description |

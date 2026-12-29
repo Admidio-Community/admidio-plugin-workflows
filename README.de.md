@@ -141,6 +141,8 @@ Die Rechte (`permissions`) vergibt das aufrufende Repository; der wiederverwendb
 | `install-note-de`, `install-note-en` | Nein | Leer | Zusatzzeile zur Installation je Sprache |
 | `php-version` | Nein | `8.2` | PHP-Version für `php -l` |
 
+**Entwicklungskandidat AC-CI-02.4:** Release-Tags müssen SemVer mit v-Präfix entsprechen, einschließlich optionaler Vorabversion und Build-Metadaten. Tag, Checkout, Plugin-Manifest und konfigurierte Versionsquellen müssen übereinstimmen. Plugin-Namen dürfen nicht mit einem Bindestrich beginnen. Eigene erweiterte README-Regulärausdrücke müssen `{version}` und geeignete Versionsgrenzen enthalten; die Voreinstellung weist längere Versionen zurück. Das ZIP wird mit `git archive` aus dem geprüften Commit gebaut, weist unsichere oder doppelte Einträge und symbolische Links zurück, verlangt das enthaltene Manifest und mindestens eine PHP-Datei außerhalb von vendor und prüft CRC, ausgelieferte PHP-Syntax und XML. Der Release-Schritt prüft Remote-Tag und SHA-256 erneut und nutzt `--verify-tag`; Tags werden nicht absichtlich erstellt und Releases nicht überschrieben. Build-Metadaten allein sind keine Vorabversion. Das bestehende `@v1` bleibt bis zur geprüften Freigabe unverändert.
+
 ### plugin-php-check.yml
 
 | Eingabe | Standard | Bedeutung |
