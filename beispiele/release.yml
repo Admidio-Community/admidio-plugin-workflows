@@ -1,5 +1,5 @@
 # Release bauen, sobald ein Tag wie v1.0.0 gepusht wird.
-# Die eigentlichen Schritte stehen zentral in Fritze1974/admidio-plugin-workflows.
+# Die eigentlichen Schritte stehen zentral in Admidio-Community/admidio-plugin-workflows.
 name: Release
 
 on:
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   release:
-    uses: Fritze1974/admidio-plugin-workflows/.github/workflows/plugin-release.yml@v1
+    uses: Admidio-Community/admidio-plugin-workflows/.github/workflows/plugin-release.yml@v1
     with:
       plugin-name: meinplugin
       release-title: 'Mein Plugin für Admidio (meinplugin)'
