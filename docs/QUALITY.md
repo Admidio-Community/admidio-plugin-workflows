@@ -44,3 +44,22 @@ python3 tests/test_documentation.py
 ```
 
 [CI results / CI-Ergebnisse](https://github.com/Admidio-Community/admidio-plugin-workflows/actions/workflows/actionlint.yml)
+
+
+## Integration verification / Integrationsprüfung (AC-CI-02.6)
+
+**English:** The [integration CI](https://github.com/Admidio-Community/admidio-plugin-workflows/actions/workflows/integration-ci.yml) exercises the actual production shell/Python run blocks in newly created local Git repositories containing only synthetic fixture data. It does not execute the full reusable-workflow invocation in an independent repository, install Admidio with a database, modify caller repositories, create remote tags or publish release assets. The PHPStan test fetches the public Admidio core using `master` and records its resolved commit in the job log. A locally tagged package is inspected for content, export exclusions, SHA-256 and bilingual notes. A single-README project must explicitly configure `readme-files` or provide both required README files. The dependency audit uses an isolated public test dependency; no private dependency list is copied.
+
+**Deutsch:** Die [Integrations-CI](https://github.com/Admidio-Community/admidio-plugin-workflows/actions/workflows/integration-ci.yml) führt die tatsächlichen produktiven Shell-/Python-run-Blöcke in neu erzeugten lokalen Git-Repositories mit ausschließlich synthetischen Testdaten aus. Sie führt keinen vollständigen wiederverwendbaren Workflow-Aufruf in einem unabhängigen Repository aus, installiert Admidio nicht mit Datenbank, verändert keine Aufrufer-Repositories, erzeugt keine Remote-Tags und veröffentlicht keine Release-Dateien. Der PHPStan-Test lädt den öffentlichen Admidio-Kern über `master` und protokolliert den aufgelösten Commit im Job-Log. Ein lokal getaggtes Paket wird auf Inhalt, Export-Ausschlüsse, SHA-256 und zweisprachige Hinweise geprüft. Ein Projekt mit nur einer README muss `readme-files` explizit konfigurieren oder beide geforderten README-Dateien bereitstellen. Die Abhängigkeitsprüfung nutzt eine isolierte öffentliche Testabhängigkeit; keine privaten Abhängigkeitslisten werden übernommen.
+
+| Test scope / Prüfumfang | Expected result / Erwartetes Ergebnis |
+|---|---|
+| PHP 8.2, 8.3, 8.4, 8.5, 8.6 | Valid syntax and languages pass; invalid syntax and language mismatch fail / Korrekte Syntax und Sprachen bestehen; Syntaxfehler und Sprachabweichung schlagen fehl |
+| PHPStan + public Admidio core / öffentlicher Admidio-Kern | Known method passes, nonexistent method fails / Bekannte Methode besteht, nicht vorhandene Methode schlägt fehl |
+| Release ZIP / Release-Paket | Bilingual and explicitly configured single-README fixtures pass; missing required README fails / Zweisprachige und explizit konfigurierte Einzel-README-Testdaten bestehen; fehlende Pflicht-README schlägt fehl |
+| Gitleaks and Semgrep / Gitleaks und Semgrep | Clean fixture passes; synthetic Semgrep finding blocks in blocking mode, warns in advisory mode; missing configuration fails / Saubere Testdaten bestehen; synthetischer Semgrep-Fund blockiert im blockierenden Modus, warnt im Hinweismodus; fehlende Konfiguration schlägt fehl |
+| Composer Audit + Psalm | Real audit of pinned public test dependency; clean and synthetic tainted output cases / Echtes Audit der festgelegten öffentlichen Testabhängigkeit; saubere und synthetisch verunreinigte Ausgabefälle |
+
+First verified run / Erster nachgewiesener Lauf: [52569486942](https://github.com/Admidio-Community/admidio-plugin-workflows/actions/runs/52569486942) (8/8 jobs / Jobs; PHP 8.2.37, 8.3.38, 8.4.29, 8.5.14, 8.6.1; core commit / Kern-Commit `ac0a608ec649d50b4ab75b6f9df2426a50e6b62d`). The optional Composer/Psalm job was added afterwards / Der optionale Composer-/Psalm-Job wurde danach ergänzt.
+
+Extended verified run / Erweiterter nachgewiesener Lauf: [52570014585](https://github.com/Admidio-Community/admidio-plugin-workflows/actions/runs/52570014585) (9/9 jobs / Jobs). The actual Composer lockfile audit and both Psalm 7.58.0 cases passed / Das tatsächliche Composer-Lockfile-Audit und beide Psalm-7.58.0-Testfälle bestanden.
