@@ -1,0 +1,88 @@
+# EN: Real toolchain tests using synthetic plugin data only.
+# DE: Echte Werkzeugkette ausschließlich mit synthetischen Plugin-Testdaten.
+name: Integration CI / Integrations-CI
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/plugin-*.yml'
+      - '.github/workflows/integration-ci.yml'
+      - 'tests/test_integration.py'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/plugin-*.yml'
+      - '.github/workflows/integration-ci.yml'
+      - 'tests/test_integration.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  php-matrix:
+    name: PHP integration / PHP-Integration (${{ matrix.php }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3', '8.4', '8.5', '8.6']
+    steps:
+      - name: Checkout / Code holen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up PHP / PHP einrichten
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Positive and negative fixtures / Positive und negative Testfälle
+        env:
+          EXPECTED_PHP: ${{ matrix.php }}
+        run: python3 tests/test_integration.py syntax
+  phpstan:
+    name: Admidio core integration / Admidio-Kern-Integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout / Code holen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up PHP and PHPStan / PHP und PHPStan einrichten
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.2'
+          tools: phpstan:2.4.1
+          coverage: none
+      - name: Verify real core references / Echte Kern-Referenzen prüfen
+        run: python3 tests/test_integration.py core
+  release-package:
+    name: Local release package / Lokales Release-Paket
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout / Code holen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up PHP / PHP einrichten
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.2'
+          coverage: none
+      - name: Verify package without publishing / Paket ohne Veröffentlichung prüfen
+        run: python3 tests/test_integration.py package
+  scanners:
+    name: Live security integration / Echte Sicherheitsintegration
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout / Code holen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run real scanners on fixtures / Echte Scanner auf Testdaten ausführen
+        run: python3 tests/test_integration.py scanners
