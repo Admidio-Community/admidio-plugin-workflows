@@ -2,7 +2,7 @@
 # DE: Release bauen, sobald ein SemVer-Tag wie v1.0.0 gepusht wird.
 # EN: The central workflow validates versions and packages the plugin.
 # DE: Der zentrale Workflow prüft Versionen und paketiert das Plugin.
-name: Release
+name: Plugin release / Plugin-Release
 
 on:
   push:
@@ -25,3 +25,4 @@ jobs:
       # changelog-file: 'CHANGELOG.md'
       # install-note-de: 'Vor einem Update eine Datensicherung anlegen.'
       # install-note-en: 'Create a backup before updating.'
+
