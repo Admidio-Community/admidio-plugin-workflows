@@ -218,11 +218,11 @@ jobs:
       - name: Prepare release notes / Release-Text zusammenstellen
         run: |
           {
-            printf '\n**Installation (DE):** `%s-%s.zip` in Admidio 6 unter *Administration → Plugin-Manager* hochladen und aktivieren.\n' "$PLUGIN_NAME" "$VERSION"
+            printf '\n**Installation (DE):** %s in Admidio 6 unter *Administration → Plugin-Manager* hochladen und aktivieren.\n' "\`$PLUGIN_NAME-$VERSION.zip\`"
             printf '%s\n' "$INSTALL_NOTE_DE"
-            printf '\n**Installation (EN):** upload `%s-%s.zip` in Admidio 6 under *Administration → Plugin manager* and enable it.\n' "$PLUGIN_NAME" "$VERSION"
+            printf '\n**Installation (EN):** upload %s in Admidio 6 under *Administration → Plugin manager* and enable it.\n' "\`$PLUGIN_NAME-$VERSION.zip\`"
             printf '%s\n' "$INSTALL_NOTE_EN"
-            printf '\n**SHA-256** (`%s-%s.zip`): `%s`\n' "$PLUGIN_NAME" "$VERSION" "$SHA256"
+            printf '\n**SHA-256** (%s): %s\n' "\`$PLUGIN_NAME-$VERSION.zip\`" "\`$SHA256\`"
           } >> "$RELEASE_DIR/release-notes.md"
 
       - name: Publish release / Release veröffentlichen
