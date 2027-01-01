@@ -1,0 +1,13 @@
+name: Documentation & Screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  screenshots:
+    uses: Admidio-Community/admidio-plugin-workflows/.github/workflows/docs-screenshots.yml@main
+    with:
+      plugin-folder: finance
+      routes-file: tools/screenshot-routes.json
