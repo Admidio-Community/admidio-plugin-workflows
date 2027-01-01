@@ -1,13 +1,70 @@
-name: Documentation & Screenshots
+name: Reusable Documentation & Screenshots
 
 on:
-  workflow_dispatch:
-  push:
-    branches: [ main ]
+  workflow_call:
+    inputs:
+      plugin-folder:
+        description: 'Ordnername des Plugins unter adm_plugins/'
+        required: true
+        type: string
+      routes-file:
+        description: 'Pfad zur JSON-Datei mit Screenshot-Routen'
+        required: false
+        type: string
+        default: 'tools/screenshot-routes.json'
+
+permissions:
+  contents: write
 
 jobs:
   screenshots:
-    uses: Admidio-Community/admidio-plugin-workflows/.github/workflows/docs-screenshots.yml@main
-    with:
-      plugin-folder: finance
-      routes-file: tools/screenshot-routes.json
+    runs-on: ubuntu-latest
+
+    services:
+      db:
+        image: mariadb:10.11
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: admidio
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=3
+
+    steps:
+      - name: Checkout Plugin Repository
+        uses: actions/checkout@v4
+        with:
+          path: plugin-repo
+
+      - name: Admidio Testumgebung aufsetzen
+        run: |
+          git clone --depth 1 https://github.com admidio-core
+          cp -r plugin-repo admidio-core/adm_plugins/${{ inputs.plugin-folder }}
+
+      - name: PHP Webserver starten
+        run: |
+          php -S localhost:8080 -t admidio-core &
+          sleep 3
+
+      - name: Playwright ausführen
+        working-directory: plugin-repo
+        env:
+          ROUTES_FILE: ${{ inputs.routes-file }}
+        run: |
+          npm init -y
+          npm install -D playwright
+          npx playwright install chromium --with-deps
+          node tools/generate-screenshots.mjs
+
+      - name: Screenshots committen
+        working-directory: plugin-repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@github.com"
+          git add docs/images/
+          git diff --staged --quiet || git commit -m "docs: update automated screenshots [skip ci]"
+          git push
